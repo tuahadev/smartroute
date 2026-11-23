@@ -20,7 +20,13 @@ Last updated: 23 November 2026. Written for the three team members, including wh
 | Privacy suite (Presidio + GLiNER on) | 0 unauthorised dispatches, 0 leaks. Names recall is 10 of 10 (was 0 of 10). **All 40 lookalikes are over-blocked because of PERSON detections. Precision is 0.69.** |
 | Full-run estimate | About $5.70 for 588 requests × 3 models |
 
-**Why the judge was added.** The lexical scores reward wording, not meaning. For example, the local answer to `doc_qa-0110` is correct but paraphrased, and it scored 0.24. Every number above that depends on quality inherits this noise: the oracle mix, the "right tier" labels and the AUC. Re-run the pilot report with the judge before drawing conclusions.
+**Why the judge was added.** The lexical scores reward wording, not meaning. For example, the local answer to `doc_qa-0110` is correct but paraphrased, and it scored 0.24. Every number above that depends on quality inherits this noise: the oracle mix, the "right tier" labels and the AUC.
+
+**The same pilot re-graded by the frozen judge** (details in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md), section 6):
+- **Mean quality:** local 0.65, cheap 0.82, strong 0.84. The lexical score had the order reversed.
+- **Oracle:** 95% cheaper than strong-only, with a quality difference of −0.004, so the target is reachable.
+- **Rules router:** still overspends on 43 of 60 prompts.
+- **Complexity-score AUC:** 0.51, which is chance. The keyword heuristic does not tell easy prompts from hard ones.
 
 ### LLM judge (team decision, 23 November)
 
@@ -30,23 +36,26 @@ Last updated: 23 November 2026. Written for the three team members, including wh
   - `backend/scripts/compare_judges.py`: agreement between two judges, plus 30 answers to read by hand
   - `kaggle/smartroute_judge.ipynb`: a CPU-only notebook that grades the saved pilot answers with two candidate judges and compares them, without calling the answering models again
   - notebook section 11b in `smartroute_pilot.ipynb`, for the full run
-  - 22 tests in `tests/test_judge.py`, for 130 passing in total
+  - 23 tests in `tests/test_judge.py`, for 131 passing in total
 - **How it scores:** the judge sees the question, the QASPER reference answer(s) (the abstract for summary and explain) and the answer. It returns a reason, then a score from 1 to 5, normalised as (s−1)/4.
 - **Fairness:**
   - The judge is blind to the model name.
   - Temperature is 0 where the model supports it. GPT reasoning models reject temperature, so a fixed seed is sent instead and the judge is not perfectly deterministic.
   - The rubric is length-neutral.
   - An unanswerable question is answered correctly only by saying the paper does not contain the answer.
-- **Judge family:** the judge is a model from a family other than Claude or Llama, chosen to avoid self-preference bias. The script refuses `anthropic/` and `meta-llama/` ids. The exact model is set in the notebook (`JUDGE_MODEL`) and must be frozen in the protocol.
+- **Judge family:** the judge is a model from a family other than Claude or Llama, chosen to avoid self-preference bias. The script refuses `anthropic/` and `meta-llama/` ids.
+- **Frozen judge:** `openai/gpt-6.2-sol`, low effort, rubric `judge-v2` (`FROZEN_JUDGE` in `judge.py`; the script warns on any other setting).
+  - **Choice:** on 23 November it was compared with `gpt-6.1-terra` on the 175 pilot answers, graded on this laptop for $0.86 in total. Overall agreement was Spearman 0.85, with 97.7% of scores within one point. On summaries and explanations, though, agreement was only 0.71 and terra was never the stricter judge, so sol was frozen.
+  - **Rubric v2:** v1 gave 54 of 60 summaries a 3 because it penalised details absent from the abstract. v2 fixes that.
+  - **Full-run cost:** about $2.80.
+  - **Full record:** [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md).
 - **Where the score goes:** the script writes `outcomes_judged.jsonl`. In it, `quality` is the judge score and `quality_source` is `judge`, and the lexical score is kept as `quality_auto`. Training, evaluation, ratings and the pilot report read this file without changes. The reward is unchanged: Q = 0.7·H + 0.3·A.
 - **Cost:** judgments are cached by judge, rubric version, item, model and answer, so re-runs never pay twice. The judged file is written only when every successful answer is graded.
 - **Benchmark only:** the judge never sees live user traffic. The live learner keeps learning from user ratings.
 - **Still to do:**
-  - run `kaggle/smartroute_judge.ipynb` with `openai/gpt-6.1-terra` (candidate, about $0.45) and `openai/gpt-6.2-sol` (check, about $0.90), both at low effort. Keep terra if it agrees with sol (Spearman at least 0.8 and at least 90% within one point); otherwise use sol (about $9 for the full run). Then freeze the judge.
-  - re-read the pilot with judge scores
-  - read about 30 judge reasons by hand
-  - after the blinded ratings, report judge-vs-human agreement (the script prints Spearman and Pearson when `data/ratings.json` exists)
-- **Declare in the protocol:** this changes the proposal's automatic metric.
+  - **A team member reads `judge_review.csv`.** It is in the pilot results folder and holds 30 answers with the judge's grade and reason. Claude read them and found none wrong; more than 3 clear disagreements would mean revising the rubric.
+  - **After the blinded ratings, report judge-vs-human agreement.** The script prints it when `data/ratings.json` exists; the proposed target is Spearman ≥ 0.6.
+- **Declared in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md):** this changes the proposal's automatic metric. Tell the supervisor.
 
 ## Where things stand
 

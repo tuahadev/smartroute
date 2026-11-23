@@ -226,3 +226,18 @@ def test_compare_judges(tmp_path, monkeypatch, capsys):
     assert summary["answers"] == 5 and summary["exact_agreement"] == 0.6 and summary["within_one_point"] == 0.8
     assert summary["disagreements_2plus"] == 1 and summary["rule_of_thumb_met"] is False
     assert len(open(tmp_path / "s.jsonl", encoding="utf-8").readlines()) == 5
+
+
+def test_script_warns_unless_frozen_judge(tmp_path, monkeypatch, capsys):
+    workload, outcomes = tmp_path / "workload.jsonl", tmp_path / "outcomes.jsonl"
+    _write(workload, [QA])
+    _write(outcomes, [{"item_id": "doc_qa-1", "model": "a", "status": "ok", "quality": 0.0, "answer": "SQuAD",
+                       "category": "doc_qa", "tier": "local"}])
+    common = ["--budget-usd", "1", "--outcomes", str(outcomes), "--workload", str(workload),
+              "--ratings", str(tmp_path / "none")]
+    _run(monkeypatch, ["--judge-model", "google/x", "--cache", str(tmp_path / "c1.jsonl"), *common])
+    assert "WARNING: not the frozen judge" in capsys.readouterr().out
+    frozen = J.FROZEN_JUDGE
+    _run(monkeypatch, ["--judge-model", frozen["model"], "--reasoning-effort", frozen["reasoning_effort"],
+                       "--cache", str(tmp_path / "c2.jsonl"), *common])
+    assert "WARNING" not in capsys.readouterr().out

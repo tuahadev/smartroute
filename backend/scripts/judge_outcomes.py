@@ -35,6 +35,7 @@ import _common
 import numpy as np
 
 from app.evaluation.judge import (
+    FROZEN_JUDGE,
     OPENROUTER_URL,
     RUBRIC_VERSION,
     JudgeError,
@@ -153,6 +154,11 @@ def main() -> int:
         supported_parameters=set(info.get("supported_parameters") or []) or None,
     )
     print("Judge settings: " + json.dumps(judge.settings))
+    used = {"model": args.judge_model, "reasoning_effort": args.reasoning_effort, "rubric": RUBRIC_VERSION}
+    if used != FROZEN_JUDGE:
+        diff = {k: f"{used[k]} (frozen: {FROZEN_JUDGE[k]})" for k in used if used[k] != FROZEN_JUDGE[k]}
+        print(f"WARNING: not the frozen judge of EVALUATION_PROTOCOL.md: {diff}. "
+              "Scores from this run must not be mixed with benchmark results.")
 
     todo = []
     for r in rows:

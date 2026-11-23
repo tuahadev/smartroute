@@ -30,10 +30,15 @@ from dataclasses import dataclass
 import httpx
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1"
-RUBRIC_VERSION = "judge-v1"
+# judge-v1 (pilot, 23 Nov): the summary rubric penalised details absent from the abstract, so 54 of 60
+# summary/explain answers scored 3. judge-v2: such details are neutral; only omissions and contradictions count.
+RUBRIC_VERSION = "judge-v2"
 MAX_ANSWER_CHARS = 8000
 MAX_REFERENCE_CHARS = 3000
 JUDGE_SEED = 13  # used when the judge model does not accept temperature (reasoning models)
+# Frozen in EVALUATION_PROTOCOL.md (23 Nov 2026) after the pilot comparison. Every benchmark
+# number must be graded with exactly this judge; judge_outcomes.py warns on any other setting.
+FROZEN_JUDGE = {"model": "openai/gpt-6.2-sol", "reasoning_effort": "low", "rubric": "judge-v2"}
 # Families of the judged models. A judge from one of these grades its own family.
 CANDIDATE_FAMILIES = ("anthropic/", "meta-llama/")
 
@@ -62,11 +67,14 @@ RUBRIC_UNANSWERABLE = """The annotators marked this question as NOT answerable f
 1 = the response confidently gives an answer as if the paper contained it."""
 
 RUBRIC_SUMMARY = """The reference is the paper's abstract, written by its authors. Score how well the response does the task
-for this paper, using the abstract as the ground truth for what the paper is about.
-5 = accurate and covers the main problem, contribution and findings; follows the instruction (length, plain language).
-4 = accurate with one minor omission, or slightly ignores the instruction.
-3 = partly accurate: misses a central point or includes a claim the abstract does not support.
-2 = mostly inaccurate or generic; could describe many papers.
+for this paper, using the abstract as the ground truth for the paper's main points.
+The response was written from the FULL paper, so it may correctly include details the abstract does not mention
+(methods, datasets, numbers, examples). Do NOT lower the score because a detail is absent from the abstract.
+Lower it only for missing main points, for claims that contradict the abstract, and for not following the instruction.
+5 = covers the main problem, contribution and findings of the abstract; nothing contradicts it; follows the instruction (length, plain language).
+4 = one main point is missing or vague, or the instruction is partly ignored (far too long, or not plain language when asked).
+3 = several main points are missing, or one claim contradicts the abstract.
+2 = mostly generic or inaccurate; could describe many papers.
 1 = wrong paper, fabricated content, or a refusal."""
 
 
