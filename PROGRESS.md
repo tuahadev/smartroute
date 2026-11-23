@@ -57,6 +57,22 @@ Last updated: 23 November 2026. Written for the three team members, including wh
   - **After the blinded ratings, report judge-vs-human agreement.** The script prints it when `data/ratings.json` exists; the proposed target is Spearman ≥ 0.6.
 - **Declared in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md):** this changes the proposal's automatic metric. Tell the supervisor.
 
+### Secondary benchmark: LLMRouterBench (23 November)
+
+- **What it is:** LLMRouterBench (2026, MIT licence) published every model's answer, score and cost for thousands of questions.
+- **Why it fits:** in six test sets, our local model Llama-3.1-8B answered the same prompts as the API models. `backend/scripts/convert_llmrouterbench.py` turns that into a SmartRoute outcome table, and `scripts/evaluate.py` runs on it unchanged.
+- **Table:** 3,184 questions × local / cheap / strong.
+- **Test:** `tests/test_lrb.py`, for 132 tests passing in total.
+- **Data:** in `D:\fyp\external\llmrouterbench`, 6.6 GB, not in git. Results are in its `smartroute/` and `smartroute_gpt5/` folders.
+- **Exploratory result:**
+  - The learned routers match the best single model, the cheap Qwen3-235B, and meet the target when Claude Sonnet 4 is the strong tier.
+  - They do not capture the head-room the oracle shows: with GPT-5 as strong, the oracle matches GPT-5's quality at 70% lower cost.
+  - The likely bottleneck is the features: without embeddings, every question looks almost the same to the router.
+  - Details and the pre-specified embedding run are in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md), section 9.
+- **Licences checked** for all candidate datasets; see protocol section 2.1.
+  - RouterBench is excluded: no data licence, and pickle files.
+  - LongBench and QuALITY are excluded: no data licence.
+
 ## Where things stand
 
 The gateway, both phases of the product (chat interface and router API), role-based access control, the confidential audit log, the web interface and the evaluation scripts are written. Everything that can run without a model has been run on the laptop and passes. Nothing that needs a real model, a real API key, the QASPER dataset or Docker has been run yet. That work is waiting for the GPU server, and [SETUP.md](SETUP.md) lists it step by step.

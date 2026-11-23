@@ -37,6 +37,25 @@ This document fixes how the benchmark is run and scored, before the full run. It
 - **Pilot:** 60 requests from the **train split only**, stratified by category. No validation or test request was seen before this protocol was written.
 - **Features:** the feature scaling and embedding block (`artifacts/features.json`) were fitted on the train split once and are not refitted. Refitting would make stored outcomes unusable.
 
+### 2.1 Data sources and licences (checked 23 November 2026)
+
+| Dataset | Use | Licence | Notes |
+|---|---|---|---|
+| QASPER (`allenai/qasper`) | Primary benchmark | CC BY 4.0 | Attribute in the report. Paper text is not redistributed; only ids are stored in `workload_manifest.json`. |
+| LLMRouterBench (`NPULH/LLMRouterBench`) | Secondary, exploratory benchmark (section 9): offline replay of precomputed outcomes, no API cost | MIT, covering code and the benchmark data. Its source datasets keep their own licences. | The Hugging Face card states no licence; the MIT scope is in the GitHub LICENSE. |
+| GSM8K (`openai/gsm8k`) | Candidate extra slice (reasoning) | MIT | |
+| HotpotQA (`hotpotqa/hotpot_qa`) | Candidate extra slice (multi-hop) | CC BY-SA 4.0 | Share-alike applies to derived data we publish. |
+| SQuAD 2.0 (`rajpurkar/squad_v2`) | Candidate extra slice (easy and unanswerable) | CC BY-SA 4.0 | Share-alike applies. |
+
+Not used:
+- **RouterBench:** no data licence is stated, and the data ships as Python pickle files. Loading a pickle can run arbitrary code.
+- **LongBench and QuALITY:** no data licence is stated.
+- **The Routing Plateau data:** no download location is published.
+- **RouteLLM preference data:** Apache-2.0, but it has only strong-vs-weak pairs.
+- **TwinRouterBench:** it is about per-step agent routing.
+
+Any extra dataset is added only by an amendment (section 8), before validation or test results are looked at.
+
 ## 3. Models and test machine
 
 | Tier | Model | Served by | Price per M tokens (in / out) |
@@ -147,3 +166,45 @@ Source: `pilot_routing_with_judge.json` and the judged outcome files in the pilo
 | Date | Change | Reason |
 |---|---|---|
 | 23 Nov 2026 | Judge rubric v1 → v2 for summary and explain | v1 penalised details absent from the abstract, so 54 of 60 answers scored 3. Done before the protocol was frozen; the pilot was re-graded. |
+| 23 Nov 2026 | LLMRouterBench added as a **secondary, exploratory** benchmark (section 9) | It gives a free, independent check of the routers on 3,184 questions. Its test split was looked at while the converter was built, so these runs are exploratory, not confirmatory. |
+
+## 9. Secondary benchmark: LLMRouterBench (exploratory)
+
+**What it is.** Precomputed answers, scores and costs, converted by `backend/scripts/convert_llmrouterbench.py`. The data is in `D:\fyp\external\llmrouterbench` and is not in git.
+- Six test sets: AIME, GPQA, LiveCodeBench, LiveMathBench, MMLU-Pro and ArenaHard.
+- In these sets SmartRoute's own local model, Llama-3.1-8B-Instruct, answered exactly the same prompts as the API models. The script checks that the ground truth and question text match.
+- 3,184 questions; split 60/20/20 per question, stratified by test set, seed 13.
+
+**What is ours, not the benchmark's (declare in the report):**
+- Local cost is set to 0.
+- Latency is **estimated** from token counts with the pilot's measured throughputs.
+- Features are the gateway's own heuristics, without embeddings.
+- C_ref and L_ref are calibrated on its train split.
+
+**Tiers.** Matched by price to SmartRoute's tiers:
+- local: Llama-3.1-8B-Instruct
+- cheap: Qwen3-235B-A22B-2507, $0.09 / $0.60 per million tokens (Haiku 5.5 costs $0.10 / $0.50)
+- strong: Claude Sonnet 4, $3 / $15 (the Sonnet family)
+- sensitivity run: GPT-5 as strong
+
+**Exploratory results (test split, 635 questions):**
+
+| | Strong = Claude Sonnet 4 | Strong = GPT-5 |
+|---|---|---|
+| Quality: local / cheap / strong only | 0.22 / 0.71 / 0.64 | 0.22 / 0.71 / 0.85 |
+| Frozen ridge and LinUCB | Same picks as cheap-only: 93% cheaper than strong, ΔQ +0.067 (target met) | Same picks as cheap-only: 97% cheaper, ΔQ −0.13 (target not met) |
+| Rules router | ΔQ +0.022, 90% cheaper | ΔQ −0.17, 95% cheaper |
+| Oracle | ΔQ +0.134, 88% cheaper | ΔQ +0.027, 70% cheaper |
+| Random at the same cost | quality 0.25 | quality 0.24 |
+| Frozen ridge with weights 0.8/0.1/0.1 | — | 34% cheaper, ΔQ −0.040, strong share 45% |
+
+**Reading:**
+1. **The learned routers converge to the best single model.** That is the cheap model here. The oracle shows real head-room: +0.067 quality when Sonnet 4 is the strong tier; with GPT-5, quality matching the strong model at 70% lower cost. The routers do not capture it. This matches LLMRouterBench's own finding and "The Routing Plateau" (2026): routers rarely beat the best single model.
+2. **The likely cause is the features.** Without embeddings, the context vector hardly differs between questions: every request is "chat", there is no document, and only the complexity heuristic varies. So the router learns only which model is best on average.
+3. **Which tier wins depends on the weights.** With 0.5/0.3/0.2 the strong model is almost never worth its price. A quality weight of 0.8 brings it to 45% of requests.
+4. **Rules lose to learned routing.** The keyword rules are worse than always using the cheap model in both runs.
+
+**Pre-specified next analysis (confirmatory):**
+- **What:** the same conversion, splits, tiers and C_ref/L_ref, with the 16-dimensional MiniLM embedding block fitted on the train split (`fit_features.py` equivalent).
+- **Question:** do embeddings let the frozen ridge or LinUCB beat the best single model? Count yes if the mean reward on test is higher, with a 95% bootstrap CI that excludes 0.
+- **Where it runs:** where `sentence-transformers` is installed, for example the Kaggle notebook.
