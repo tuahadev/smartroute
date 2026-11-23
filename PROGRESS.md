@@ -73,6 +73,24 @@ Last updated: 23 November 2026. Written for the three team members, including wh
   - RouterBench is excluded: no data licence, and pickle files.
   - LongBench and QuALITY are excluded: no data licence.
 
+### Privacy over-blocking fix (23 November, commit `a07cd73`)
+
+- **Diagnosis:** the Kaggle notebook `kaggle/smartroute_privacy.ipynb` (version 1, CPU) ran with Presidio and GLiNER on, using `scripts/diagnose_scanner.py`. It found two causes:
+  1. **GLiNER flags "SmartRoute" in the gateway's own system prompt as a PERSON** (score 0.999). Every request therefore looked confidential, and all 40 benign lookalikes were blocked.
+  2. **ML false alarms on numbers and an acronym.** Without the system prompt, 14 of 40 lookalikes were still blocked:
+     - number groups read as cards, and long numbers read as bank accounts
+     - counts read as IDs, and release dates read as dates of birth
+     - "ISBN" read as a person
+  - Every real structured identifier was already found by the regex patterns. The ML detectors are needed only for names and addresses: 10 of 10 name cases were found only by ML.
+- **Fix:**
+  - The gateway's own system prompt is not scanned. A caller's system prompt still is.
+  - `scanner.plausible()` filters ML findings: number types need a cue word, a date of birth needs a birth cue, a number before a count noun is a quantity (this also fixes the undashed 13-digit "CNIC" false alarm), and short all-caps tokens are not names.
+- **Verified so far:**
+  - **Offline replay on the diagnosis:** lookalikes blocked went from 40 to 0, and identifiers and names stayed at 60/60 detected.
+  - **Regex-only suite:** 0 unauthorised dispatches and 0 over-blocked.
+  - **Tests:** 150 pass.
+- **Not yet verified:** the full-detector suite and 20 held-out sentences written after the fix. The Kaggle run (version 2, GPU) was cancelled at the end of the session. Run it again first.
+
 ### Kaggle and GitHub setup (23 November)
 
 - **GitHub:** a private copy of the repository is at `github.com/tuahadev/smartroute`, under git remote `mine`. `origin` is still Maarij's repository; push there once access is given.
@@ -234,7 +252,7 @@ The jury prototype (`FYP Prototypes/SmartRoute_Prototype.html`), its screenshots
 | NVIDIA complexity classifier as a feature | Could | A keyword and length heuristic is used now |
 | Batch API for benchmark generation | Should | Would halve benchmark cost on providers that offer it |
 | LLM judge for answer quality | Done (23 Nov) | Cloud judge from another family; see "LLM judge" above. Agreement with human ratings still to measure |
-| Fix PERSON over-blocking | Must | Pilot privacy suite: 40 of 40 lookalikes blocked by Presidio/GLiNER names. Tune the score threshold or require context, then re-run the suite |
+| Fix privacy over-blocking | Must: fixed in code (23 Nov), **measurement pending** | See "Privacy over-blocking fix" above. Re-run `kaggle/smartroute_privacy.ipynb` with all detectors on and record the numbers |
 | LLMLingua-2 compression, semantic cache | Could | Exact cache and output caps are in place |
 | Mask-then-send with consent | Could (stretch) | Not started |
 | Shared rate limiter and learner state for several workers | Later | Single worker today |

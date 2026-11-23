@@ -10,16 +10,53 @@ Read this first. It summarises the build sessions held on the development laptop
   - `FYP Proposal.pdf`
   - `SmartRoute_LLM_Routing_Research_Guide.pdf`, which the build follows
 
-## Where we are now
+## Where we are now (last session: 23 November 2026)
 
-- **Laptop phase:** all code was written on a laptop that ran no models and downloaded no datasets.
-- **Next:** this repository is pulled onto the GPU server to:
-  - install the ML extras (`backend/requirements-ml.txt`)
-  - pull the models
-  - run the real experiments
-- **Order of work on the server:** SETUP.md, then "Remaining work" in PROGRESS.md.
-- **Kaggle pilot (22 November):** `kaggle/smartroute_pilot.ipynb` ran Ollama (llama3.1:8b on 2× T4), Claude Haiku 5.5 and Sonnet 5.5 through OpenRouter, QASPER, and Presidio/GLiNER for the first time. Results and findings are in PROGRESS.md.
-- **Never run with real models or data so far:** the OCR model, Docker and PostgreSQL. The LLM judge ran on the laptop on 23 November. Expect first-run fixes there.
+- **Laptop phase (9–17 Nov):** all code was written on a laptop that ran no models.
+- **Experiments run on Kaggle, not on a GPU server yet.** The laptop drives Kaggle with the Kaggle CLI (see "Infrastructure" below).
+- **Kaggle pilot (22 Nov):** `kaggle/smartroute_pilot.ipynb` ran:
+  - Ollama llama3.1:8b on 2× T4
+  - Claude Haiku 5.5 and Sonnet 5.5 through OpenRouter
+  - the QASPER pilot (60 prompts)
+  - Presidio and GLiNER
+- **Session of 23 Nov** (all on branch `llm-judge`, which is not yet merged into `main`):
+  1. **LLM judge built, compared and frozen:** `gpt-6.2-sol`, rubric `judge-v2`. The pilot was re-graded for $0.87 in total.
+  2. **[EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) created:** frozen, proposed and pending items, the dataset licences, and amendments.
+  3. **LLMRouterBench added as a secondary, exploratory benchmark:** 3,184 questions with local, cheap and strong answers, replayed at no API cost. The learned routers converged to "always cheap". The pre-specified next test is the same run with embeddings.
+  4. **Privacy over-blocking fixed** (commit `a07cd73`): our own system prompt is no longer scanned, because GLiNER read "SmartRoute" as a PERSON, and implausible ML findings are filtered. **Not yet measured with Presidio and GLiNER on.** The Kaggle run was cancelled at the end of the session.
+- **Never run so far:** the OCR model, Docker and PostgreSQL.
+
+### Resume here (next steps, in order)
+
+1. **Measure the privacy fix.**
+   - **How:** push `kaggle/smartroute_privacy.ipynb` again. Its kernel folder is `D:\fyp\tools\kaggle-kernels\smartroute-privacy`, with GPU on. Run `cd /d/fyp/tools/kaggle-kernels && ../kaggle/Scripts/kaggle.exe kernels push -p smartroute-privacy`, then `kernels output`.
+   - **Expect:** 0 unauthorised dispatches, names 10/10, lookalike over-blocking near 0/40, and the held-out check in `scanner_diagnosis` (`diagnose_scanner.py`).
+   - **Then:** record the numbers in PROGRESS.md and EVALUATION_PROTOCOL.md.
+2. **A team member reads `judge_review.csv`.** It is in the pilot results, and holds 30 answers with the judge's grades.
+3. **Full QASPER benchmark on Kaggle:** collect all 588 requests × 3 models (about $6), grade them with the frozen judge (about $3), and add a `REPO_BRANCH`/dataset loader to the pilot notebook first. Run the LLMRouterBench embedding test in the same session.
+4. **Choose the reward weights** on the validation split and freeze them. Then train the frozen router and evaluate on the test split.
+5. **Blinded human ratings:** 2 raters × 120 answers. Report judge-vs-human agreement.
+6. **Tell the supervisor about the deviations:** split reward mode, the LLM judge, and OCR.
+
+## Infrastructure (set up 23 Nov)
+
+- **Git remotes:**
+  - `origin` is Maarij's `github.com/maarijimran/smartroute`. Account `tuahadev` has **no push access** yet.
+  - `mine` is the private copy `github.com/tuahadev/smartroute`. Push `llm-judge` there.
+- **Kaggle account k230713:**
+  - **CLI:** `D:\fyp\tools\kaggle\Scripts\kaggle.exe`. Its token is in `~/.kaggle/access_token`; never print it.
+  - **Windows quirk:** the CLI fails on `-p` paths that contain `/`, so `cd` into the parent folder first.
+  - **Private datasets:**
+    - `k230713/smartroute-code`: the committed code with `COMMIT.txt`. Update it with `bash kaggle/upload_code_to_kaggle.sh "msg"` after committing.
+    - `k230713/smartroute-pilot-results`: the pilot outputs.
+  - **Notebooks:** they load the code from the attached `smartroute-code` dataset, falling back to a git clone. A pushed kernel runs at once.
+  - **Secrets:** Kaggle Secrets (`OPENROUTER_API_KEY`) must be attached by hand in the notebook editor.
+  - **Cancelling a run:** there is no CLI command. Use the notebook's Version history → ⋯ → Cancel on kaggle.com.
+- **OpenRouter key for local scripts:** in `backend/.env` as `OPENROUTER_API_KEY`. The file is git-ignored, and the settings ignore extra variables.
+- **Data outside the repository:**
+  - `D:\fyp\pilot_results` holds the pilot outputs, judge grades and `judge_review.csv`.
+  - `D:\fyp\external\llmrouterbench` holds LLMRouterBench (6.6 GB, MIT). Its converted tables are in the `smartroute/` and `smartroute_gpt5/` folders.
+- **`backend/requirements-ml.txt` is not installed on the laptop** (team rule). Anything that needs Presidio, GLiNER or embeddings runs on Kaggle.
 
 ## Requirements the user set (keep them)
 
@@ -43,6 +80,15 @@ Read this first. It summarises the build sessions held on the development laptop
 - **Derived content stays confidential:** turns that are summarised or dropped from history are still scanned. Only a local model may write conversation summaries.
 - **OCR stays local:** the backend refuses a non-local OCR endpoint, and the mock OCR is refused in production. Images are re-encoded, which strips EXIF/GPS, before OCR.
 - **Run the privacy suite** (`scripts/run_privacy_suite.py`) after any detector change. Regex alone misses person names; Presidio and GLiNER must be enabled on the server.
+- **What is scanned:**
+  - The gateway's own fixed system prompt (`KIND_SYSTEM`) is **not** scanned: it carries no user data, and GLiNER flags "SmartRoute" as a PERSON.
+  - An API caller's system prompt is `KIND_CONVERSATION` and **is** scanned.
+- **ML findings are filtered by `scanner.plausible()`:**
+  - number-shaped types need a cue word nearby
+  - a date of birth needs a birth cue
+  - a number followed by a count noun is a quantity
+  - an all-caps token of up to six characters is not a PERSON
+  - Validated regex findings are kept. Do not loosen these filters without re-running the suite and the held-out check in `scripts/diagnose_scanner.py`.
 
 ## Layout
 
@@ -57,7 +103,12 @@ backend/app/
   core/ocr.py, documents.py OCR client (vLLM), PDF/TXT/image extraction, BM25
   api/                      auth, chat, documents, registry, policy, analytics, openai_compat
   evaluation/, scripts/     workload, outcomes, frozen training, ratings, evaluation, privacy suite
-backend/tests/              132 tests (pytest); conftest forces SQLite + OCR off
+  evaluation/judge.py       LLM judge (rubric, OpenRouter client); scripts/judge_outcomes.py, compare_judges.py
+  scripts/convert_llmrouterbench.py   secondary benchmark converter
+  scripts/diagnose_scanner.py         per-detector findings + held-out privacy check
+backend/tests/              150 tests (pytest); conftest forces SQLite + OCR off
+kaggle/                     pilot, judge and privacy notebooks; upload_code_to_kaggle.sh
+EVALUATION_PROTOCOL.md      frozen / proposed / pending evaluation decisions and amendments
 frontend/                   Next.js 15 + Tailwind; app/(app)/chat, app/(app)/settings/*
 FYP Prototypes/             offline jury prototype (HTML), deck (pptx), screenshots, presenter README
 ```
@@ -68,7 +119,7 @@ FYP Prototypes/             offline jury prototype (HTML), deck (pptx), screensh
 # backend
 cd backend && python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt     # + requirements-ml.txt on the server
-python -m pytest -q                                          # expect 132 passed
+python -m pytest -q                                          # expect 150 passed
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 # frontend
@@ -112,8 +163,12 @@ Development login is set by `SMARTROUTE_BOOTSTRAP_ADMIN_EMAIL` and `SMARTROUTE_B
   - Reference-guided, 1–5, blind to the model name, temperature 0 where the model supports it (else a fixed seed; GPT reasoning models reject temperature), length-neutral rubric (`app/evaluation/judge.py`, `RUBRIC_VERSION`).
   - The judge must come from another family than the judged models (not Claude, not Llama); the script refuses otherwise.
   - **Frozen judge:** `openai/gpt-6.2-sol`, reasoning effort low, rubric `judge-v2` (`FROZEN_JUDGE` in `judge.py`). Changing it needs an amendment in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) and a re-grade of every outcome.
-- **[EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md)** records what is frozen, proposed (C_ref $0.0080, L_ref 8.3 s) and pending (reward weights, PERSON over-blocking, judge-vs-human agreement). Read it before any benchmark run.
   - Benchmark only: never run the judge on live user traffic (it may be confidential). Report judge-vs-human agreement on the blinded ratings.
+- **[EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md)** records what is frozen, proposed (C_ref $0.0080, L_ref 8.3 s) and pending (reward weights, measuring the privacy fix, judge-vs-human agreement). Read it before any benchmark run. Any new dataset or metric change goes in as an amendment **before** validation or test results are seen.
+- **Pilot with the frozen judge:**
+  - mean quality local 0.65, cheap 0.82, strong 0.84
+  - the oracle is 95% cheaper than strong-only at equal quality
+  - complexity-heuristic AUC 0.51 (chance), and the rules router overspends on 43 of 60 prompts
 - **Local model context:** the local model needs `{"options":{"num_ctx":8192}}` in its registry params, matching its context window, or Ollama truncates silently.
 
 ## Working with this user
@@ -121,4 +176,7 @@ Development login is set by `SMARTROUTE_BOOTSTRAP_ADMIN_EMAIL` and `SMARTROUTE_B
 - They want to be asked when something is genuinely unclear, and they want suggestions with a short explanation of why while building.
 - They care that it looks and feels professional. Keep the interface terse.
 - Keep secrets out of git: `.env` files are ignored, and cloud keys are entered in Settings → API and stored encrypted.
+- They want **plain-language explanations**: what was done, why, and what it means, with tables and examples. Avoid jargon. When they ask "what does this say", interpret the results instead of repeating the numbers.
+- Give one clear recommendation with the reason, then the next steps in order. They decide on spending; quote measured costs, not estimates, once they exist.
+- They prefer doing things for them end to end: running scripts, browser setup and Kaggle runs. Still ask before pushing to a shared or new remote, and never type secrets into web forms. Instead, save a token straight from the clipboard to a file without printing it, or let them paste it.
 - Update PROGRESS.md when something significant is finished or verified.
