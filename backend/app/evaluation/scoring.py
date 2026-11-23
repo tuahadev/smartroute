@@ -1,8 +1,10 @@
-"""Automatic task scores A in [0, 1]. They run locally and need no model.
+"""Lexical task scores in [0, 1]. They run locally and need no model.
 
-These are lexical proxies. They are good at ranking answers to extractive
-questions and weak on free-form summaries, which is why the reward gives the
-blinded human rating 0.7 of the weight whenever one exists.
+These are lexical proxies. They reward wording rather than meaning: in the Kaggle
+pilot a correct paraphrase of a QASPER answer scored 0.24. Since 23 November the
+benchmark's automatic score A comes from the LLM judge (judge.py,
+scripts/judge_outcomes.py); these scores are kept as `quality_auto` for comparison
+and are written by collect_outcomes.py as the first-pass score.
 """
 
 import re

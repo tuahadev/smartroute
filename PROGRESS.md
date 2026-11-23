@@ -1,6 +1,52 @@
 # SmartRoute: work log and remaining work
 
-Last updated: 17 November 2026. Written for the three team members, including whoever was not in the build session.
+Last updated: 23 November 2026. Written for the three team members, including whoever was not in the build session.
+
+## Latest: Kaggle pilot (22 November) and the LLM judge (23 November)
+
+### Pilot run
+
+`kaggle/smartroute_pilot.ipynb` ran the 60-prompt pilot on Kaggle. This was the first run with real models.
+- **Models:** local llama3.1:8b (Ollama, 2× Tesla T4), Claude Haiku 5.5 (cheap) and Claude Sonnet 5.5 (strong), both through OpenRouter pinned to google-vertex.
+- **Results:** downloaded to `D:\fyp\pilot_results`, outside the repository.
+
+| Result | Value |
+|---|---|
+| Calls | 180 of 180 finished. 5 local calls were refused on `stress_long` because whole papers exceed the 8,192-token window (expected). |
+| Suggested C_ref / L_ref | $0.0080 (median strong cost) / 8.3 s (90th-percentile latency) |
+| Quality by tier (lexical score) | Local is equal or better on doc_qa, summary and unanswerable. Cloud is better only on explain. Strong ≈ cheap (0.44 vs 0.41 on explain) at about 20× the cost. |
+| Oracle | Cheap 47, local 13, strong 0. 96% cheaper than strong-only. |
+| Rules router | 47 overspent, 8 right tier, 5 underpowered. **Complexity-score AUC 0.37, worse than chance.** |
+| Privacy suite (Presidio + GLiNER on) | 0 unauthorised dispatches, 0 leaks. Names recall is 10 of 10 (was 0 of 10). **All 40 lookalikes are over-blocked because of PERSON detections. Precision is 0.69.** |
+| Full-run estimate | About $5.70 for 588 requests × 3 models |
+
+**Why the judge was added.** The lexical scores reward wording, not meaning. For example, the local answer to `doc_qa-0110` is correct but paraphrased, and it scored 0.24. Every number above that depends on quality inherits this noise: the oracle mix, the "right tier" labels and the AUC. Re-run the pilot report with the judge before drawing conclusions.
+
+### LLM judge (team decision, 23 November)
+
+- **Code:**
+  - `backend/app/evaluation/judge.py`: the rubric, prompt, parser and OpenRouter client
+  - `backend/scripts/judge_outcomes.py`: the judging script (`--limit N` for a smoke test)
+  - `backend/scripts/compare_judges.py`: agreement between two judges, plus 30 answers to read by hand
+  - `kaggle/smartroute_judge.ipynb`: a CPU-only notebook that grades the saved pilot answers with two candidate judges and compares them, without calling the answering models again
+  - notebook section 11b in `smartroute_pilot.ipynb`, for the full run
+  - 22 tests in `tests/test_judge.py`, for 130 passing in total
+- **How it scores:** the judge sees the question, the QASPER reference answer(s) (the abstract for summary and explain) and the answer. It returns a reason, then a score from 1 to 5, normalised as (s−1)/4.
+- **Fairness:**
+  - The judge is blind to the model name.
+  - Temperature is 0 where the model supports it. GPT reasoning models reject temperature, so a fixed seed is sent instead and the judge is not perfectly deterministic.
+  - The rubric is length-neutral.
+  - An unanswerable question is answered correctly only by saying the paper does not contain the answer.
+- **Judge family:** the judge is a model from a family other than Claude or Llama, chosen to avoid self-preference bias. The script refuses `anthropic/` and `meta-llama/` ids. The exact model is set in the notebook (`JUDGE_MODEL`) and must be frozen in the protocol.
+- **Where the score goes:** the script writes `outcomes_judged.jsonl`. In it, `quality` is the judge score and `quality_source` is `judge`, and the lexical score is kept as `quality_auto`. Training, evaluation, ratings and the pilot report read this file without changes. The reward is unchanged: Q = 0.7·H + 0.3·A.
+- **Cost:** judgments are cached by judge, rubric version, item, model and answer, so re-runs never pay twice. The judged file is written only when every successful answer is graded.
+- **Benchmark only:** the judge never sees live user traffic. The live learner keeps learning from user ratings.
+- **Still to do:**
+  - run `kaggle/smartroute_judge.ipynb` with `openai/gpt-6.1-terra` (candidate, about $0.45) and `openai/gpt-6.2-sol` (check, about $0.90), both at low effort. Keep terra if it agrees with sol (Spearman at least 0.8 and at least 90% within one point); otherwise use sol (about $9 for the full run). Then freeze the judge.
+  - re-read the pilot with judge scores
+  - read about 30 judge reasons by hand
+  - after the blinded ratings, report judge-vs-human agreement (the script prints Spearman and Pearson when `data/ratings.json` exists)
+- **Declare in the protocol:** this changes the proposal's automatic metric.
 
 ## Where things stand
 
@@ -151,7 +197,8 @@ The jury prototype (`FYP Prototypes/SmartRoute_Prototype.html`), its screenshots
 | Database migrations (Alembic) | Needed for a real deployment | Tables are created at startup today, so a schema change needs a manual migration |
 | NVIDIA complexity classifier as a feature | Could | A keyword and length heuristic is used now |
 | Batch API for benchmark generation | Should | Would halve benchmark cost on providers that offer it |
-| Local judge model or NLI faithfulness check | Could | Automatic scores are lexical overlap only |
+| LLM judge for answer quality | Done (23 Nov) | Cloud judge from another family; see "LLM judge" above. Agreement with human ratings still to measure |
+| Fix PERSON over-blocking | Must | Pilot privacy suite: 40 of 40 lookalikes blocked by Presidio/GLiNER names. Tune the score threshold or require context, then re-run the suite |
 | LLMLingua-2 compression, semantic cache | Could | Exact cache and output caps are in place |
 | Mask-then-send with consent | Could (stretch) | Not started |
 | Shared rate limiter and learner state for several workers | Later | Single worker today |

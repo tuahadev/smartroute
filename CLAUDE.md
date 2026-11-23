@@ -18,7 +18,8 @@ Read this first. It summarises the build sessions held on the development laptop
   - pull the models
   - run the real experiments
 - **Order of work on the server:** SETUP.md, then "Remaining work" in PROGRESS.md.
-- **Never run with real models or data so far:** Ollama, any cloud API, Presidio/GLiNER, the OCR model, QASPER, Docker and PostgreSQL. Expect first-run fixes there.
+- **Kaggle pilot (22 November):** `kaggle/smartroute_pilot.ipynb` ran Ollama (llama3.1:8b on 2× T4), Claude Haiku 5.5 and Sonnet 5.5 through OpenRouter, QASPER, and Presidio/GLiNER for the first time. Results and findings are in PROGRESS.md.
+- **Never run with real models or data so far:** the OCR model, the LLM judge, Docker and PostgreSQL. Expect first-run fixes there.
 
 ## Requirements the user set (keep them)
 
@@ -56,7 +57,7 @@ backend/app/
   core/ocr.py, documents.py OCR client (vLLM), PDF/TXT/image extraction, BM25
   api/                      auth, chat, documents, registry, policy, analytics, openai_compat
   evaluation/, scripts/     workload, outcomes, frozen training, ratings, evaluation, privacy suite
-backend/tests/              108 tests (pytest); conftest forces SQLite + OCR off
+backend/tests/              130 tests (pytest); conftest forces SQLite + OCR off
 frontend/                   Next.js 15 + Tailwind; app/(app)/chat, app/(app)/settings/*
 FYP Prototypes/             offline jury prototype (HTML), deck (pptx), screenshots, presenter README
 ```
@@ -67,7 +68,7 @@ FYP Prototypes/             offline jury prototype (HTML), deck (pptx), screensh
 # backend
 cd backend && python -m venv .venv && . .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt     # + requirements-ml.txt on the server
-python -m pytest -q                                          # expect 108 passed
+python -m pytest -q                                          # expect 130 passed
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 
 # frontend
@@ -106,6 +107,11 @@ Development login is set by `SMARTROUTE_BOOTSTRAP_ADMIN_EMAIL` and `SMARTROUTE_B
   - a 200-case privacy suite
   - blinded human ratings
   - benchmark budget about USD 55 of the USD 100 platform budget
+- **Quality score A = LLM judge** (decided 23 November, replaces the lexical score):
+  - `scripts/judge_outcomes.py` grades `outcomes.jsonl` and writes `outcomes_judged.jsonl`, which training and evaluation read; the lexical score stays as `quality_auto`.
+  - Reference-guided, 1–5, blind to the model name, temperature 0 where the model supports it (else a fixed seed; GPT reasoning models reject temperature), length-neutral rubric (`app/evaluation/judge.py`, `RUBRIC_VERSION`).
+  - The judge must come from another family than the judged models (not Claude, not Llama); the script refuses otherwise. Freeze the judge model in the protocol.
+  - Benchmark only: never run the judge on live user traffic (it may be confidential). Report judge-vs-human agreement on the blinded ratings.
 - **Local model context:** the local model needs `{"options":{"num_ctx":8192}}` in its registry params, matching its context window, or Ollama truncates silently.
 
 ## Working with this user
