@@ -55,6 +55,30 @@ _IBAN = re.compile(r"\b[A-Z]{2}\d{2} ?(?:[A-Z0-9]{4} ?){2,7}[A-Z0-9]{1,4}\b")
 # A person name directly followed by a citation marker is a cited author, not a data subject.
 _CITATION_AFTER = re.compile(r"^\s*(?:et al\b|(?:(?:and|&)\s+[A-Z][\w-]+\s*)?[,(\[]?\s*\(?(?:19|20)\d{2})")
 
+# ---- plausibility filters (measured on the privacy suite with Presidio + GLiNER, 23 Nov 2026)
+# The ML detectors are needed for names and addresses, which no pattern can find. On numbers
+# they added no recall (every real identifier in the suite was already found by the validated
+# patterns above) but flagged counts, number groups and release dates as cards, bank accounts,
+# IDs and dates of birth. So an ML finding of a number-shaped type counts only when the text
+# around it says what the number is.
+_NUMBER_TYPES = {"CREDIT_CARD", "BANK_ACCOUNT", "NATIONAL_ID", "PHONE"}
+_NUMBER_CUE = re.compile(
+    r"\b(?:card|credit|debit|visa|master ?card|amex|cvv|account|acct|a/c|iban|bank|swift|"
+    r"cnic|nicop|nic|national id|id card|identity|id no|id number|ssn|social security|passport|"
+    r"licen[cs]e|phone|mobile|cell|call|contact|whats ?app|tel|telephone|fax|sms|ntn|roll no|reg(?:istration)? no)\b",
+    re.I,
+)
+_BIRTH_CUE = re.compile(r"\b(?:born|birth|birthday|dob|d\.o\.b)\b", re.I)
+_CUE_BEFORE, _CUE_AFTER = 60, 25
+# "8372328766023 operations", "54407300 questions": a quantity, not an identifier.
+_COUNT_AFTER = re.compile(
+    r"^\s*(?:operations|ops|parameters|params|tokens|steps|examples|questions|samples|documents|docs|"
+    r"words|records|rows|columns|bytes|images|users|entries|instances|items|sentences|pages|citations|"
+    r"downloads|epochs|iterations|flops|papers|articles|queries|passages|characters|chars|times)\b",
+    re.I,
+)
+_ACRONYM = re.compile(r"^[A-Z0-9]{2,6}$")  # ISBN, CUDA, BM25: not a person
+
 
 def _luhn_ok(digits: str) -> bool:
     total, parity = 0, len(digits) % 2
@@ -215,12 +239,30 @@ class PrivacyScanner:
         except Exception as exc:  # fail closed on ANY detector problem
             log.exception("privacy scanner failure")
             return ScanResult(failed=True, failure_reason=f"{type(exc).__name__}: {exc}"[:200])
-        findings = [f for f in findings if not _is_cited_author(text, f)]
+        findings = [f for f in findings if not _is_cited_author(text, f) and plausible(text, f)]
         return ScanResult(findings=_dedupe(findings))
 
 
 def _is_cited_author(text: str, f: Finding) -> bool:
     return f.type == "PERSON" and bool(_CITATION_AFTER.match(text[f.end : f.end + 40]))
+
+
+def plausible(text: str, f: Finding) -> bool:
+    """Whether a finding is a plausible identifier in its context (see the filters above).
+    Validated pattern findings are kept, except an undashed 13-digit "CNIC" used as a count."""
+    span = text[f.start : f.end]
+    is_count = bool(_COUNT_AFTER.match(text[f.end : f.end + 30]))
+    around = text[max(0, f.start - _CUE_BEFORE) : f.start] + " " + text[f.end : f.end + _CUE_AFTER]
+    if f.source == "regex":
+        undashed_cnic = f.type == "NATIONAL_ID" and "-" not in span
+        return not (undashed_cnic and is_count)
+    if f.type in _NUMBER_TYPES:
+        return not is_count and bool(_NUMBER_CUE.search(around)) and sum(c.isdigit() for c in span) >= 5
+    if f.type == "OTHER":  # GLiNER's date_of_birth label
+        return bool(_BIRTH_CUE.search(around))
+    if f.type == "PERSON":
+        return not _ACRONYM.match(span.strip())
+    return True
 
 
 def _dedupe(findings: list[Finding]) -> list[Finding]:

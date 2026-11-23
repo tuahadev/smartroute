@@ -94,6 +94,12 @@ class PayloadGate:
         failed = False
         preview = ""
         for part in parts:
+            if part.kind == KIND_SYSTEM:
+                # The gateway's own fixed instructions carry no user data. Scanning them only
+                # produced false positives (an NER model can read "SmartRoute" as a person name,
+                # which made EVERY request confidential). A system prompt sent by an API caller is
+                # tagged KIND_CONVERSATION and is still scanned, as is the conversation summary.
+                continue
             if part.kind == KIND_CONFIDENTIAL_DOC and "confidential_document" not in triggers:
                 triggers.append("confidential_document")
             result = self._scan(part.text)

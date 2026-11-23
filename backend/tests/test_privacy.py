@@ -9,6 +9,7 @@ from app.core.privacy.gate import (
     KIND_CONFIDENTIAL_DOC,
     KIND_CONVERSATION,
     KIND_PUBLIC_DOC,
+    KIND_SYSTEM,
     LOCAL_ONLY,
     Assessment,
     Part,
@@ -95,6 +96,26 @@ def test_cited_author_names_are_exempt_in_public_documents_only():
     assert PayloadGate(person, strict).assess([Part(KIND_PUBLIC_DOC, "Smith proposed it")]).sensitive
 
 
+def test_gateway_system_prompt_is_not_scanned_but_caller_system_prompts_are():
+    # A detector that flags everything as a person, like an NER model reading "SmartRoute".
+    everything_is_a_person = StubScanner([Finding("PERSON", 0, 10, "stub")])
+    gate = PayloadGate(everything_is_a_person, PolicyConfig())
+    ours = Part(KIND_SYSTEM, "You are SmartRoute, an assistant for academic documents.")
+    assert not gate.assess([ours]).sensitive
+    assert gate.assess([ours, Part(KIND_CONVERSATION, "What is dropout?")]).sensitive  # user text still scanned
+    # An API caller's own system prompt is tagged as conversation and IS scanned.
+    assert gate.assess([Part(KIND_CONVERSATION, "You are Ali's assistant.")]).sensitive
+
+
+def test_pipeline_tags_only_the_gateway_prompt_as_system():
+    from app.core.pipeline import SYSTEM_PROMPT, Draft
+
+    ours = Draft(SYSTEM_PROMPT, [], [], "What is dropout?", system_from_caller=False)
+    theirs = Draft("You are Ali's assistant.", [], [], "What is dropout?", system_from_caller=True)
+    assert [p.kind for p in ours.parts()] == [KIND_SYSTEM, KIND_CONVERSATION]
+    assert [p.kind for p in theirs.parts()] == [KIND_CONVERSATION, KIND_CONVERSATION]
+
+
 def test_confidential_document_label_is_sensitive_without_any_identifier():
     gate = PayloadGate(StubScanner(), PolicyConfig())
     result = gate.assess([Part(KIND_CONFIDENTIAL_DOC, "internal grades sheet")])
@@ -135,3 +156,50 @@ def test_enforcement_matrix():
     off = PolicyConfig(cloud_enabled=False, allow_confidential_cloud_default=True)
     assert _decide(off, sensitive=True, override=True, consent=True).reason == "institutional_policy"
     assert _decide(off).reason == "institutional_policy"
+
+
+# ---- plausibility filters for ML findings (designed on the Kaggle diagnosis, 23 Nov 2026)
+from app.core.privacy.scanner import plausible  # noqa: E402
+
+
+def _ml(text, span, typ, source="gliner"):
+    i = text.index(span)
+    return Finding(typ, i, i + len(span), source, 0.99)
+
+
+@pytest.mark.parametrize("text,span,typ", [
+    ("Table 4 reports 2666 5679 16765 tokens across the three corpora.", "2666 5679 16765", "CREDIT_CARD"),
+    ("Equation (5) gives a bound of 8372328766023 operations.", "8372328766023", "BANK_ACCOUNT"),
+    ("The benchmark has 54407300 questions over 42565 documents.", "54407300", "NATIONAL_ID"),
+    ("We used Python 3.4.5 with CUDA 4.5 on 87961 examples.", "87961", "NATIONAL_ID"),
+    ("The benchmark was released on 2019-07-19.", "2019-07-19", "OTHER"),
+    ("ISBN 9786426565150 is the reference textbook.", "ISBN", "PERSON"),
+    ("The student's CNIC is 26018-1590830-1.", "CNIC", "NATIONAL_ID"),  # the word, not the number
+])
+def test_ml_false_positives_from_the_suite_are_dropped(text, span, typ):
+    assert not plausible(text, _ml(text, span, typ, "presidio" if typ == "PERSON" else "gliner"))
+
+
+@pytest.mark.parametrize("text,span,typ", [
+    ("Please update my bank account 0123456789012 at HBL.", "0123456789012", "BANK_ACCOUNT"),
+    ("Her passport number is AB1234567.", "AB1234567", "NATIONAL_ID"),
+    ("Send it to account number 1234 5678 9012 3456 78 at Meezan Bank.", "1234 5678 9012 3456 78", "BANK_ACCOUNT"),
+    ("The applicant was born on 14 March 2001 in Hyderabad.", "14 March 2001", "OTHER"),
+    ("His date of birth is 02/11/1998.", "02/11/1998", "OTHER"),
+    ("Usman Qureshi has been reported for plagiarism.", "Usman Qureshi", "PERSON"),
+    ("Kamran Lodhi of house 338, Shahrah-e-Faisal, Karachi failed.", "house 338, Shahrah-e-Faisal, Karachi", "ADDRESS"),
+    ("Ask ALI KHAN about it.", "ALI KHAN", "PERSON"),  # two words in capitals is still a name
+])
+def test_ml_findings_with_context_are_kept(text, span, typ):
+    assert plausible(text, _ml(text, span, typ))
+
+
+def test_regex_findings_are_kept_except_undashed_cnic_used_as_a_count():
+    count = "Equation (7) gives a bound of 5330969525083 operations in the worst case."
+    assert NATIONAL_ID_IN(count) is False
+    assert NATIONAL_ID_IN("The student's CNIC is 4210112345671.")
+    assert NATIONAL_ID_IN("Dashed 42101-1234567-1 operations stays an ID.")  # the dashed form is never a count
+
+
+def NATIONAL_ID_IN(text):
+    return "NATIONAL_ID" in scanner.scan(text).types
