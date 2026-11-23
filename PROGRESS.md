@@ -73,6 +73,17 @@ Last updated: 23 November 2026. Written for the three team members, including wh
   - RouterBench is excluded: no data licence, and pickle files.
   - LongBench and QuALITY are excluded: no data licence.
 
+### Kaggle and GitHub setup (23 November)
+
+- **GitHub:** a private copy of the repository is at `github.com/tuahadev/smartroute`, under git remote `mine`. `origin` is still Maarij's repository; push there once access is given.
+- **Kaggle account:** k230713. The laptop's Kaggle CLI is in `D:\fyp\tools\kaggle`; its token is in `~/.kaggle/access_token`.
+- **Private Kaggle datasets:**
+  - `k230713/smartroute-code`: the committed code, with `COMMIT.txt`.
+  - `k230713/smartroute-pilot-results`: the pilot outputs and judge grades.
+- **Notebooks:** they load the code from the attached `smartroute-code` dataset, and fall back to a git clone. No GitHub token is needed on Kaggle.
+- **After a code change:** commit, then `bash kaggle/upload_code_to_kaggle.sh "what changed"`.
+- **Secrets:** Kaggle Secrets (`OPENROUTER_API_KEY`) are attached to each notebook by hand in the editor. The API cannot do it.
+
 ## Where things stand
 
 The gateway, both phases of the product (chat interface and router API), role-based access control, the confidential audit log, the web interface and the evaluation scripts are written. Everything that can run without a model has been run on the laptop and passes. Nothing that needs a real model, a real API key, the QASPER dataset or Docker has been run yet. That work is waiting for the GPU server, and [SETUP.md](SETUP.md) lists it step by step.
