@@ -89,7 +89,16 @@ Last updated: 23 November 2026. Written for the three team members, including wh
   - **Offline replay on the diagnosis:** lookalikes blocked went from 40 to 0, and identifiers and names stayed at 60/60 detected.
   - **Regex-only suite:** 0 unauthorised dispatches and 0 over-blocked.
   - **Tests:** 150 pass.
-- **Not yet verified:** the full-detector suite and 20 held-out sentences written after the fix. The Kaggle run (version 2, GPU) was cancelled at the end of the session. Run it again first.
+- **Verified on Kaggle, 24 Nov** (version 4, CPU, about 45 min; results in `D:\fyp\pilot_results\data\privacy_v4`):
+  - **Privacy suite, all detectors on:**
+    - 0 unauthorised dispatches and 0 leaks
+    - **over-blocking 0 of 50 expected-allowed** (was 40)
+    - detector precision **1.00** (was 0.69) and recall **1.00**
+    - names 10/10
+  - **Held-out sentences** (written after the fix, never used to tune it):
+    - sensitive: **10/10 detected**, including a bank account, passport, dates of birth and a doctor's name that only the ML detectors find
+    - benign: **9/10 clean**
+  - **One held-out false alarm:** GLiNER tagged the lowercase word "model" as a PERSON (score 0.72) in "Our model scored 87.4 on SQuAD…". It errs in the safe direction (that question would stay local). It is recorded as a known limitation, not tuned away, because tuning on the held-out set would spoil it.
 
 ### Kaggle and GitHub setup (23 November)
 
@@ -252,7 +261,7 @@ The jury prototype (`FYP Prototypes/SmartRoute_Prototype.html`), its screenshots
 | NVIDIA complexity classifier as a feature | Could | A keyword and length heuristic is used now |
 | Batch API for benchmark generation | Should | Would halve benchmark cost on providers that offer it |
 | LLM judge for answer quality | Done (23 Nov) | Cloud judge from another family; see "LLM judge" above. Agreement with human ratings still to measure |
-| Fix privacy over-blocking | Must: fixed in code (23 Nov), **measurement pending** | See "Privacy over-blocking fix" above. Re-run `kaggle/smartroute_privacy.ipynb` with all detectors on and record the numbers |
+| Fix privacy over-blocking | Done (fixed 23 Nov, verified 24 Nov) | Suite with all detectors: 0 leaks, 0 over-blocked, precision and recall 1.00; held-out 10/10 sensitive, 9/10 benign. See "Privacy over-blocking fix" above |
 | LLMLingua-2 compression, semantic cache | Could | Exact cache and output caps are in place |
 | Mask-then-send with consent | Could (stretch) | Not started |
 | Shared rate limiter and learner state for several workers | Later | Single worker today |

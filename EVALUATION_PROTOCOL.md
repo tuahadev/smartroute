@@ -16,7 +16,7 @@ This document fixes how the benchmark is run and scored, before the full run. It
 | Quality metric (LLM judge) | **Frozen 23 Nov** |
 | C_ref, L_ref | Proposed from the pilot |
 | Reward weights | Pending: choose on the validation split |
-| Privacy detector thresholds (PERSON over-blocking) | Pending |
+| Privacy detectors (over-blocking fix) | **Fixed and measured 24 Nov.** Suite: 0 leaks, 0 over-blocked, precision and recall 1.00. Held-out: 10/10 sensitive, 9/10 benign. The privacy-suite numbers for the report come from this run. |
 | Judge-vs-human agreement | Pending: needs the blinded ratings |
 
 ## 2. Workload

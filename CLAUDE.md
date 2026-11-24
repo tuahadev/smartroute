@@ -23,16 +23,17 @@ Read this first. It summarises the build sessions held on the development laptop
   1. **LLM judge built, compared and frozen:** `gpt-6.2-sol`, rubric `judge-v2`. The pilot was re-graded for $0.87 in total.
   2. **[EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md) created:** frozen, proposed and pending items, the dataset licences, and amendments.
   3. **LLMRouterBench added as a secondary, exploratory benchmark:** 3,184 questions with local, cheap and strong answers, replayed at no API cost. The learned routers converged to "always cheap". The pre-specified next test is the same run with embeddings.
-  4. **Privacy over-blocking fixed** (commit `a07cd73`): our own system prompt is no longer scanned, because GLiNER read "SmartRoute" as a PERSON, and implausible ML findings are filtered. **Not yet measured with Presidio and GLiNER on.** The Kaggle run was cancelled at the end of the session.
+  4. **Privacy over-blocking fixed** (commit `a07cd73`): our own system prompt is no longer scanned, because GLiNER read "SmartRoute" as a PERSON, and implausible ML findings are filtered. **Verified on 24 Nov** with Presidio and GLiNER on (Kaggle CPU run):
+     - privacy suite: 0 leaks, 0 over-blocked, precision and recall 1.00
+     - held-out: 10/10 sensitive detected, 9/10 benign clean
+     - one false alarm: GLiNER tagged "model" as a PERSON. This is the safe direction, and it is not tuned away.
+- **Kaggle GPU queue:** GPU runs in the Pakistan evening waited 15–20+ minutes and were cancelled, while an afternoon run started at once. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
 - **Never run so far:** the OCR model, Docker and PostgreSQL.
 
 ### Resume here (next steps, in order)
 
-1. **Measure the privacy fix.**
-   - **How:** push `kaggle/smartroute_privacy.ipynb` again. Its kernel folder is `D:\fyp\tools\kaggle-kernels\smartroute-privacy`, with GPU on. Run `cd /d/fyp/tools/kaggle-kernels && ../kaggle/Scripts/kaggle.exe kernels push -p smartroute-privacy`, then `kernels output`.
-   - **Expect:** 0 unauthorised dispatches, names 10/10, lookalike over-blocking near 0/40, and the held-out check in `scanner_diagnosis` (`diagnose_scanner.py`).
-   - **Then:** record the numbers in PROGRESS.md and EVALUATION_PROTOCOL.md.
-2. **A team member reads `judge_review.csv`.** It is in the pilot results, and holds 30 answers with the judge's grades.
+1. ~~Measure the privacy fix~~ done on 24 Nov (see above). To re-run: `cd /d/fyp/tools/kaggle-kernels && ../kaggle/Scripts/kaggle.exe kernels push -p smartroute-privacy`. It runs on CPU (about 45 min). Fetch with `kernels output … --file-pattern '.*\.(json|jsonl|log)$'`; without the pattern it downloads the whole code copy.
+2. **A team member reads `judge_review.csv`** (instructions were given to the user on 24 Nov). It is in the pilot results, and holds 30 answers with the judge's grades.
 3. **Full QASPER benchmark on Kaggle:** collect all 588 requests × 3 models (about $6), grade them with the frozen judge (about $3), and add a `REPO_BRANCH`/dataset loader to the pilot notebook first. Run the LLMRouterBench embedding test in the same session.
 4. **Choose the reward weights** on the validation split and freeze them. Then train the frozen router and evaluate on the test split.
 5. **Blinded human ratings:** 2 raters × 120 answers. Report judge-vs-human agreement.
