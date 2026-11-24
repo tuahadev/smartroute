@@ -10,7 +10,7 @@ Read this first. It summarises the build sessions held on the development laptop
   - `FYP Proposal.pdf`
   - `SmartRoute_LLM_Routing_Research_Guide.pdf`, which the build follows
 
-## Where we are now (last session: 23 November 2026)
+## Where we are now (last session: 24 November 2026)
 
 - **Laptop phase (9–17 Nov):** all code was written on a laptop that ran no models.
 - **Experiments run on Kaggle, not on a GPU server yet.** The laptop drives Kaggle with the Kaggle CLI (see "Infrastructure" below).
@@ -30,14 +30,51 @@ Read this first. It summarises the build sessions held on the development laptop
 - **Kaggle GPU queue:** GPU runs in the Pakistan evening waited 15–20+ minutes and were cancelled, while an afternoon run started at once. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
 - **Never run so far:** the OCR model, Docker and PostgreSQL.
 
-### Resume here (next steps, in order)
+### Is the router trained? Not yet (as of 24 Nov)
 
-1. ~~Measure the privacy fix~~ done on 24 Nov (see above). To re-run: `cd /d/fyp/tools/kaggle-kernels && ../kaggle/Scripts/kaggle.exe kernels push -p smartroute-privacy`. It runs on CPU (about 45 min). Fetch with `kernels output … --file-pattern '.*\.(json|jsonl|log)$'`; without the pattern it downloads the whole code copy.
-2. **A team member reads `judge_review.csv`** (instructions were given to the user on 24 Nov). It is in the pilot results, and holds 30 answers with the judge's grades.
-3. **Full QASPER benchmark on Kaggle:** collect all 588 requests × 3 models (about $6), grade them with the frozen judge (about $3), and add a `REPO_BRANCH`/dataset loader to the pilot notebook first. Run the LLMRouterBench embedding test in the same session.
-4. **Choose the reward weights** on the validation split and freeze them. Then train the frozen router and evaluate on the test split.
-5. **Blinded human ratings:** 2 raters × 120 answers. Report judge-vs-human agreement.
-6. **Tell the supervisor about the deviations:** split reward mode, the LLM judge, and OCR.
+- **No trained router exists.** `scripts/train_frozen.py` is ready, but the real training data only comes from the full QASPER run (step 4 below). The pilot (60 prompts) was only for calibration and choosing the judge. The routers trained during the LLMRouterBench test were in memory only and thrown away. The live app uses the rules router until then.
+- **Routers that will be tested:**
+  - **Learned:** the frozen ridge router (trained once), the ε-greedy bandit, LinUCB (forgetting plus budget pacer) and kNN.
+  - **Baselines:** the rules router; always local, always cheap and always strong; random at matched cost; the oracle as the upper bound.
+- **Experiments** (`scripts/evaluate.py`):
+  - the static test split (saving vs always-strong, ΔQ with a clustered bootstrap CI)
+  - stream scenarios: task shift, latency drift and quality drop, where the bandits should adapt
+  - weight sensitivity
+  - the IPS check
+- **Privacy comes first:** ineligible models are removed before any router chooses.
+
+### The agreed plan (agreed with the user on 24 Nov; follow it in this order)
+
+| # | Step | Who | Cost | Status |
+|---|---|---|---|---|
+| 1 | Check the privacy fix with all detectors on | Claude | free | ✅ **Done 24 Nov:** 0 leaks, 0 over-blocked, held-out 10/10 and 9/10 |
+| 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ⏳ **Waiting: the user will say when the file is ready.** Do not start it for them. |
+| 3 | Prepare the full-run notebook | Claude | free | after step 1 (it can be prepared while step 2 is pending) |
+| 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and presses Run | about $9 | after steps 1–3 |
+| 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |
+| 6 | Train the frozen router on the **train** split and warm-start the bandits | Claude | free | after 5 |
+| 7 | Final evaluation on the **test** split: all routers vs baselines, streams, sensitivity, IPS | Claude | free | after 6 |
+| 8 | Blinded human ratings: 2 raters × 120 answers; report judge-vs-human agreement | two teammates | free | after 4 |
+| 9 | Tell the supervisor about the deviations: split reward mode, LLM judge and OCR | the team | — | any time |
+
+**Details per step:**
+
+- **Step 1:** to re-run, `cd /d/fyp/tools/kaggle-kernels && ../kaggle/Scripts/kaggle.exe kernels push -p smartroute-privacy`. It runs on CPU (about 45 min). Fetch the results with `kernels output … --file-pattern '.*\.(json|jsonl|log)$'`; without the pattern it downloads the whole code copy. The results are in `D:\fyp\pilot_results\data\privacy_v4`.
+- **Step 2:** the file is `D:\fyp\pilot_results\data\judge_review.csv`. The user fills in "YOUR score (1-5)" and "agree with judge? (y/n)", where "y" means the same score or one point apart, and saves it as CSV.
+  - **When the user says it is ready:** count the "n" rows.
+  - **3 or fewer:** the judge is accepted.
+  - **More than 3:** review those rows with the user, revise the rubric with a protocol amendment, and re-grade the pilot (about $0.30).
+  - The "old lexical" column is only for comparison; it was explained to the user as word-overlap scoring.
+- **Step 3:** adapt `kaggle/smartroute_pilot.ipynb` (or a copy) into a full-run notebook:
+  - load the code from the `smartroute-code` dataset and remove the pilot-only `--limit`/stratified subset
+  - run `collect_outcomes.py` on all splits with a budget cap, then `judge_outcomes.py` with the frozen judge
+  - add the LLMRouterBench embedding test, which is pre-specified in protocol section 9
+  - upload the latest code with `kaggle/upload_code_to_kaggle.sh`
+  - push the notebook only when the user is ready to run it, because a pushed kernel runs at once
+- **Step 4:** run it in the **morning or early afternoon Pakistan time**. Evening GPU runs queued for 15–20+ minutes. Record the wait from push to running each time. Spend stops at the budget cap.
+- **Steps 5–7:** pick the weights so the oracle can meet the target (≥ 20% saving, ΔQ above −0.05) **using validation only**. Freeze them in EVALUATION_PROTOCOL.md **before** looking at test results.
+- **Step 8:** use `scripts/ratings.py export` and then `import`. `judge_outcomes.py --ratings` prints the agreement; the target is Spearman ≥ 0.6.
+- **Step 9:** all deviations are listed in EVALUATION_PROTOCOL.md, section 7.
 
 ## Infrastructure (set up 23 Nov)
 
