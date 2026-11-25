@@ -48,7 +48,7 @@ Read this first. It summarises the build sessions held on the development laptop
 | # | Step | Who | Cost | Status |
 |---|---|---|---|---|
 | 1 | Check the privacy fix with all detectors on | Claude | free | ✅ **Done 24 Nov:** 0 leaks, 0 over-blocked, held-out 10/10 and 9/10 |
-| 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ⏳ **Waiting: the user will say when the file is ready.** Do not start it for them. |
+| 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ✅ **Done 25 Nov:** 30/30 within one point, 24/30 the same, 0 clear disagreements, Spearman 0.91. The judge is accepted. The scored copy is `D:\fyp\pilot_results\data\judge_review_human.xlsx` (the user worked in an xlsx in Downloads). |
 | 3 | Prepare the full-run notebook | Claude | free | after step 1 (it can be prepared while step 2 is pending) |
 | 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and presses Run | about $9 | after steps 1–3 |
 | 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |

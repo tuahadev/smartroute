@@ -53,7 +53,7 @@ Last updated: 23 November 2026. Written for the three team members, including wh
 - **Cost:** judgments are cached by judge, rubric version, item, model and answer, so re-runs never pay twice. The judged file is written only when every successful answer is graded.
 - **Benchmark only:** the judge never sees live user traffic. The live learner keeps learning from user ratings.
 - **Still to do:**
-  - **A team member reads `judge_review.csv`.** It is in the pilot results folder and holds 30 answers with the judge's grade and reason. Claude read them and found none wrong; more than 3 clear disagreements would mean revising the rubric.
+  - ~~A team member reads `judge_review.csv`~~ **Done on 25 Nov:** within one point of the judge on 30/30 answers, the same score on 24/30, 0 clear disagreements and Spearman 0.91. The judge is accepted. The file is `judge_review_human.xlsx` in the pilot results.
   - **After the blinded ratings, report judge-vs-human agreement.** The script prints it when `data/ratings.json` exists; the proposed target is Spearman ≥ 0.6.
 - **Declared in [EVALUATION_PROTOCOL.md](EVALUATION_PROTOCOL.md):** this changes the proposal's automatic metric. Tell the supervisor.
 

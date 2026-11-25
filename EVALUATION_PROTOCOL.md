@@ -110,7 +110,7 @@ Any extra dataset is added only by an amendment (section 8), before validation o
   - sol gave the same score 97% of the time, and every score was within one point
   - terra gave the same score 94% of the time
 - **Rubric v1 to v2:** v1 penalised details that are not in the abstract, so 54 of 60 summary and explain answers scored 3 and the judge could not separate them. Under v2 the same answers spread over 3, 4 and 5 (27, 24 and 9).
-- **Hand check:** 30 random answers were read by Claude against the references, and no grade looked wrong; notes are in `judge_review.csv`. **A team member must still check them** (step 4.5).
+- **Hand check:** 30 random answers were read by Claude against the references, and no grade looked wrong. A team member then scored them on 25 Nov: within one point of the judge on **30/30**, with 0 clear disagreements and Spearman 0.91 (step 4.5).
 - **Cost:** measured at $0.0016 per answer, about 540 input and 55 output tokens. The full run is about 1,750 answers, so about $2.80.
 
 ### 4.4 Known limitations (state them in the report)
@@ -123,7 +123,13 @@ Any extra dataset is added only by an amendment (section 8), before validation o
 
 ### 4.5 Still to do for the metric
 
-1. **A team member reads `judge_review.csv`.** That is 30 answers. For each, record your own score and whether you agree with the judge. More than 3 clear disagreements means the rubric is revised, with an amendment, before the full run.
+1. ~~A team member reads `judge_review.csv`~~ **Done 25 Nov: the judge passed.**
+   - **Who:** one team member scored the same 30 answers.
+   - **Agreement:** the same score on 24/30, within one point on **30/30**, and **0** answers 2+ points apart (the limit was 3). Spearman 0.91.
+   - **Direction:** the human was slightly stricter, by −0.13 points on average.
+   - **Other judge:** the reviewer's only "disagree" marks were against the unused second judge (terra), not the frozen judge.
+   - **Files:** `judge_review_human.xlsx` and `judge_review_human_scores.json` in the pilot results.
+   - **Limits:** this is a single reviewer on the train split. It is a sanity check, not the formal blinded rating of step 2.
 2. **After the blinded human ratings, report agreement.** `judge_outcomes.py` prints Spearman, Pearson and the mean absolute difference between the judge and the mean human score when `data/ratings.json` exists. The proposed target is Spearman ≥ 0.6; if it is lower, report it as a limitation.
 
 ## 5. Reward and calibration
