@@ -90,6 +90,32 @@ def fit_prices(records: list[dict]) -> tuple[float, float]:
     return float(max(coef[0], 0) * 1e6), float(max(coef[1], 0) * 1e6)
 
 
+def add_embedding_block(rows: list[dict], prompts: dict[str, str], pca_dim: int, encoder=None) -> dict:
+    """Appends the PCA-projected sentence embedding of each prompt to its feature vector,
+    exactly as the gateway's FeatureExtractor does (normalised embedding, PCA fitted on the
+    TRAIN split only, as scripts/fit_features.py does)."""
+    from app.config import get_settings
+
+    model_name = get_settings().embedding_model
+    if encoder is None:
+        from sentence_transformers import SentenceTransformer
+
+        encoder = SentenceTransformer(model_name)
+    ids = sorted(prompts)
+    emb = np.asarray(encoder.encode([prompts[i] for i in ids], normalize_embeddings=True, batch_size=64))
+    split_of = {r["item_id"]: r["split"] for r in rows}
+    train = emb[[k for k, i in enumerate(ids) if split_of[i] == "train"]]
+    k = min(pca_dim, train.shape[0] - 1, train.shape[1])
+    center = train.mean(axis=0)
+    _, singular, vt = np.linalg.svd(train - center, full_matrices=False)
+    projected = {i: (vt[:k] @ (emb[n] - center)).tolist() for n, i in enumerate(ids)}
+    for r in rows:
+        r["features"] = r["features"] + projected[r["item_id"]]
+    return {"model": model_name, "dim": k,
+            "fitted_on_train_questions": int(train.shape[0]),
+            "explained_variance": float((singular[:k] ** 2).sum() / (singular**2).sum())}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--root", required=True, help="extracted bench-release folder")
@@ -97,6 +123,10 @@ def main() -> int:
     parser.add_argument("--local", default="Llama-3.1-8B-Instruct")
     parser.add_argument("--cheap", default="qwen3-235b-a22b-2507")
     parser.add_argument("--strong", default="claude-sonnet-4")
+    parser.add_argument("--embeddings", action="store_true",
+                        help="add the MiniLM embedding block, PCA fitted on the TRAIN split only "
+                             "(the pre-specified confirmatory run; needs sentence-transformers)")
+    parser.add_argument("--pca-dim", type=int, default=16)
     args = parser.parse_args()
 
     tiers = {"local": args.local, "cheap": args.cheap, "strong": args.strong}
@@ -106,6 +136,7 @@ def main() -> int:
     rows: list[dict] = []
     prices: dict[str, tuple[float, float]] = {}
     per_set = {}
+    prompts: dict[str, str] = {}
 
     for folder, label in TEST_SETS.items():
         data = {tier: load_model(args.root, folder, m) for tier, m in tiers.items()}
@@ -138,6 +169,7 @@ def main() -> int:
             x = extractor.extract(prompt=prompt, in_tokens=in_tokens, est_out_tokens=est_out, has_document=False,
                                   complexity=complexity, task=task, local_load=0.0)
             item_id = f"{label}-{i}"
+            prompts[item_id] = prompt
             for tier, model in tiers.items():
                 r = recs[tier][i]
                 n_in, n_out = int(float(r["prompt_tokens"])), int(float(r["completion_tokens"]))
@@ -157,6 +189,13 @@ def main() -> int:
                     "info": {"in_tokens": in_tokens, "complexity": complexity, "has_document": False},
                     "source": "llmrouterbench", "source_model": model,
                 })
+
+    pca_info = None
+    if args.embeddings:
+        pca_info = add_embedding_block(rows, prompts, args.pca_dim)
+        print(f"Embedding block: {pca_info['model']}, {pca_info['dim']} PCA dimensions fitted on "
+              f"{pca_info['fitted_on_train_questions']} train questions keep {pca_info['explained_variance']:.1%} "
+              "of the variance")
 
     os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as fh:

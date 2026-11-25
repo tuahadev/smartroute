@@ -73,8 +73,10 @@ def spearman(a, b) -> float:
     return float(np.corrcoef(rankdata(list(a)), rankdata(list(b)))[0, 1])
 
 
-def report(rows: list[dict], ratings_path: str | None) -> None:
-    ok = [r for r in rows if r["status"] == "ok"]
+def report(rows: list[dict], ratings_path: str | None, splits: list[str] | None = None) -> None:
+    ok = [r for r in rows if r["status"] == "ok" and (not splits or r.get("split") in splits)]
+    if splits:
+        print(f"\nReport limited to split(s) {splits}: {len(ok)} answers (other splits are graded but not summarised).")
     print("\nMean quality by category and tier (judge | lexical):")
     cells = defaultdict(lambda: ([], []))
     for r in ok:
@@ -119,6 +121,8 @@ def main() -> int:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--limit", type=int, default=None,
                         help="grade only N new answers (smoke test); the judged file is then not written")
+    parser.add_argument("--report-splits", nargs="+", default=None,
+                        help="summarise only these splits (e.g. train) so validation/test results are not seen early")
     parser.add_argument("--ratings", default=_common.data_path("ratings.json"),
                         help="human ratings from scripts/ratings.py import, for the agreement check")
     parser.add_argument("--allow-same-family", action="store_true", help=argparse.SUPPRESS)
@@ -232,7 +236,7 @@ def main() -> int:
         for r in judged:
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
     print(f"Wrote {out_path}")
-    report(judged, args.ratings)
+    report(judged, args.ratings, args.report_splits)
     return 0
 
 

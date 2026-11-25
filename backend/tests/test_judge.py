@@ -241,3 +241,17 @@ def test_script_warns_unless_frozen_judge(tmp_path, monkeypatch, capsys):
     _run(monkeypatch, ["--judge-model", frozen["model"], "--reasoning-effort", frozen["reasoning_effort"],
                        "--cache", str(tmp_path / "c2.jsonl"), *common])
     assert "WARNING" not in capsys.readouterr().out
+
+
+def test_script_report_can_be_limited_to_train(tmp_path, monkeypatch, capsys):
+    workload, outcomes = tmp_path / "workload.jsonl", tmp_path / "outcomes.jsonl"
+    _write(workload, [QA])
+    base = {"item_id": "doc_qa-1", "status": "ok", "quality": 0.0, "answer": "SQuAD", "category": "doc_qa"}
+    _write(outcomes, [{**base, "model": "a", "tier": "local", "split": "train"},
+                      {**base, "model": "b", "tier": "cheap", "split": "test"}])
+    assert _run(monkeypatch, ["--judge-model", "google/x", "--budget-usd", "1", "--outcomes", str(outcomes),
+                              "--workload", str(workload), "--cache", str(tmp_path / "c.jsonl"),
+                              "--ratings", str(tmp_path / "none"), "--report-splits", "train"]) == 0
+    out = capsys.readouterr().out
+    assert "limited to split(s) ['train']: 1 answers" in out
+    assert "cheap" not in out.split("Mean quality by category and tier")[1].split("Judge vs lexical")[0]

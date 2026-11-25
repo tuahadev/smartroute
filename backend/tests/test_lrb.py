@@ -60,3 +60,27 @@ def test_converter_builds_aligned_three_tier_table(tmp_path, monkeypatch, capsys
     from app.evaluation.analysis import load_outcomes
     table = load_outcomes(str(out))
     assert len(table) == len(items) and table.tier_model("local") == "local-llama-8b"
+
+
+def test_embedding_block_is_fitted_on_train_only(tmp_path, monkeypatch):
+    import numpy as np
+
+    sys.path.insert(0, SCRIPTS)
+    try:
+        import convert_llmrouterbench as conv
+    finally:
+        sys.path.remove(SCRIPTS)
+
+    class FakeEncoder:
+        def encode(self, texts, normalize_embeddings=True, batch_size=64):
+            out = np.array([[len(t), t.count("1"), t.count("2"), 1.0] for t in texts], dtype=float)
+            return out / np.linalg.norm(out, axis=1, keepdims=True)
+
+    rows = [{"item_id": f"q{i}", "split": "train" if i < 6 else "test", "features": [1.0, 2.0]} for i in range(8)]
+    prompts = {f"q{i}": f"question {i} " * (i + 1) for i in range(8)}
+    info = conv.add_embedding_block(rows, prompts, pca_dim=3, encoder=FakeEncoder())
+    assert info["dim"] == 3 and info["fitted_on_train_questions"] == 6
+    assert all(len(r["features"]) == 2 + 3 for r in rows)
+    # PCA is centred on the TRAIN embeddings: their projections average to zero.
+    train = np.array([r["features"][2:] for r in rows if r["split"] == "train"])
+    assert np.allclose(train.mean(axis=0), 0, atol=1e-9)
