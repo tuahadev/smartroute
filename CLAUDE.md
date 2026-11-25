@@ -10,7 +10,13 @@ Read this first. It summarises the build sessions held on the development laptop
   - `FYP Proposal.pdf`
   - `SmartRoute_LLM_Routing_Research_Guide.pdf`, which the build follows
 
-## Where we are now (last session: 24 November 2026)
+## Where we are now (last session: 25 November 2026)
+
+**Current state (25 Nov):**
+- Steps 1–3 of the agreed plan are done.
+- The full-run notebook exists on Kaggle (https://www.kaggle.com/code/k230713/smartroute-full-run).
+- **Waiting for the user** to attach the `OPENROUTER_API_KEY` secret and start step 4 with Save & Run All. They will say when it has started.
+- No router is trained yet.
 
 - **Laptop phase (9–17 Nov):** all code was written on a laptop that ran no models.
 - **Experiments run on Kaggle, not on a GPU server yet.** The laptop drives Kaggle with the Kaggle CLI (see "Infrastructure" below).
@@ -49,8 +55,8 @@ Read this first. It summarises the build sessions held on the development laptop
 |---|---|---|---|---|
 | 1 | Check the privacy fix with all detectors on | Claude | free | ✅ **Done 24 Nov:** 0 leaks, 0 over-blocked, held-out 10/10 and 9/10 |
 | 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ✅ **Done 25 Nov:** 30/30 within one point, 24/30 the same, 0 clear disagreements, Spearman 0.91. The judge is accepted. The scored copy is `D:\fyp\pilot_results\data\judge_review_human.xlsx` (the user worked in an xlsx in Downloads). |
-| 3 | Prepare the full-run notebook | Claude | free | ✅ **Done 25 Nov:** `kaggle/smartroute_full_run.ipynb` (commit `447a7a3`), code uploaded to Kaggle. **Not pushed to Kaggle yet.** |
-| 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and presses Run | about $9 | after steps 1–3 |
+| 3 | Prepare the full-run notebook | Claude | free | ✅ **Done 25 Nov:** `kaggle/smartroute_full_run.ipynb` (commit `447a7a3`), code uploaded to Kaggle. Created on Kaggle by a setup push at 21:24 PKT; version 1 stopped at the secrets cell as intended, spending $0. |
+| 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and clicks Save & Run All | about $10 (caps: $12 collection, $6 judge) | ⏳ **Ready, waiting for the user to start it** |
 | 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |
 | 6 | Train the frozen router on the **train** split and warm-start the bandits | Claude | free | after 5 |
 | 7 | Final evaluation on the **test** split: all routers vs baselines, streams, sensitivity, IPS | Claude | free | after 6 |
@@ -73,13 +79,18 @@ Read this first. It summarises the build sessions held on the development laptop
   - prints **train-only** summaries (`judge_outcomes.py --report-splits train`)
   - runs the LLMRouterBench embedding test (`convert_llmrouterbench.py --embeddings`, both strong configurations)
   - deletes the key and saves `smartroute_full_results.zip`
-  - **Kernel folder:** `D:\fyp\tools\kaggle-kernels\smartroute-full-run` (GPU, internet, both datasets attached). Not yet pushed. The auto-mode safety check blocked a push because Claude had promised not to push before the user was ready.
-- **Step 4, how to start it:**
-  - **Problem:** a Kaggle secret can only be attached to a notebook that already exists, and a pushed kernel runs at once.
-  - **Option A:** with the user's OK, push once (it stops at the secrets cell within seconds and spends nothing). The user then opens https://www.kaggle.com/code/k230713/smartroute-full-run, attaches `OPENROUTER_API_KEY`, checks Accelerator **GPU T4 x2**, and clicks Save Version → Save & Run All.
-  - **Option B:** the user imports `kaggle/smartroute_full_run.ipynb` in the Kaggle editor themselves.
-  - **When:** run it in the **morning or early afternoon Pakistan time**; evening GPU runs queued for 15–20+ minutes. Record the wait from push to running each time. Spend stops at the budget caps.
-  - **After it finishes:** download the zip with `kernels output … --file-pattern` (outputs only), into `D:\fyp\full_results`.
+  - **Kernel folder:** `D:\fyp\tools\kaggle-kernels\smartroute-full-run` (GPU, internet, both datasets attached).
+  - **Ask the user before every push:** a pushed kernel runs at once. The auto-mode safety check enforces this; it blocked a push when the user had not yet agreed. The user OK'd the one setup push on 25 Nov.
+- **Step 4: the user starts it in the Kaggle editor** (the notebook already exists):
+  1. Open https://www.kaggle.com/code/k230713/smartroute-full-run → **Edit**.
+  2. **Add-ons → Secrets:** tick `OPENROUTER_API_KEY`.
+  3. **Session options:** **GPU T4 x2**, Internet on.
+  4. **Input:** check that `smartroute-code` and `smartroute-pilot-results` are listed.
+  5. **Save Version → Save & Run All → Save.** It takes about 2–3 hours.
+  - **Expected cost:** about $7 collection and $3 judge (caps $12 and $6). A re-run skips finished work.
+  - **When the user says it has started:** watch it with `kernels status k230713/smartroute-full-run`. When it is COMPLETE, download the outputs only with `cd /d/fyp/tools && kaggle/Scripts/kaggle.exe kernels output k230713/smartroute-full-run -p kaggle-out/full-run --file-pattern '.*\.(zip|json|jsonl|log)$'`, then unzip `smartroute_full_results.zip` into `D:\fyp\full_results`.
+  - **Then:** summarise the **train split only** for the user in plain language, record the measured spend and the GPU wait, and go on to step 5.
+  - **If it stops early:** the budget cap or the judge rate limit means the user simply runs it again. A failed smoke test or a workload hash mismatch means stop and investigate before re-running.
 - **Steps 5–7:** pick the weights so the oracle can meet the target (≥ 20% saving, ΔQ above −0.05) **using validation only**. Freeze them in EVALUATION_PROTOCOL.md **before** looking at test results.
 - **Step 8:** use `scripts/ratings.py export` and then `import`. `judge_outcomes.py --ratings` prints the agreement; the target is Spearman ≥ 0.6.
 - **Step 9:** all deviations are listed in EVALUATION_PROTOCOL.md, section 7.
