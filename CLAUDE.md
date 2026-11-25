@@ -49,7 +49,7 @@ Read this first. It summarises the build sessions held on the development laptop
 |---|---|---|---|---|
 | 1 | Check the privacy fix with all detectors on | Claude | free | ✅ **Done 24 Nov:** 0 leaks, 0 over-blocked, held-out 10/10 and 9/10 |
 | 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ✅ **Done 25 Nov:** 30/30 within one point, 24/30 the same, 0 clear disagreements, Spearman 0.91. The judge is accepted. The scored copy is `D:\fyp\pilot_results\data\judge_review_human.xlsx` (the user worked in an xlsx in Downloads). |
-| 3 | Prepare the full-run notebook | Claude | free | after step 1 (it can be prepared while step 2 is pending) |
+| 3 | Prepare the full-run notebook | Claude | free | ✅ **Done 25 Nov:** `kaggle/smartroute_full_run.ipynb` (commit `447a7a3`), code uploaded to Kaggle. **Not pushed to Kaggle yet.** |
 | 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and presses Run | about $9 | after steps 1–3 |
 | 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |
 | 6 | Train the frozen router on the **train** split and warm-start the bandits | Claude | free | after 5 |
@@ -65,13 +65,21 @@ Read this first. It summarises the build sessions held on the development laptop
   - **3 or fewer:** the judge is accepted.
   - **More than 3:** review those rows with the user, revise the rubric with a protocol amendment, and re-grade the pilot (about $0.30).
   - The "old lexical" column is only for comparison; it was explained to the user as word-overlap scoring.
-- **Step 3:** adapt `kaggle/smartroute_pilot.ipynb` (or a copy) into a full-run notebook:
-  - load the code from the `smartroute-code` dataset and remove the pilot-only `--limit`/stratified subset
-  - run `collect_outcomes.py` on all splits with a budget cap, then `judge_outcomes.py` with the frozen judge
-  - add the LLMRouterBench embedding test, which is pre-specified in protocol section 9
-  - upload the latest code with `kaggle/upload_code_to_kaggle.sh`
-  - push the notebook only when the user is ready to run it, because a pushed kernel runs at once
-- **Step 4:** run it in the **morning or early afternoon Pakistan time**. Evening GPU runs queued for 15–20+ minutes. Record the wait from push to running each time. Spend stops at the budget cap.
+- **Step 3 (done):** `kaggle/smartroute_full_run.ipynb` does the following:
+  - loads the code from the `smartroute-code` dataset
+  - rebuilds the workload and **stops unless it is byte-identical to the pilot's** (`workload.jsonl` from `smartroute-pilot-results`), and reuses the pilot's `features.json`
+  - collects all 588 × 3 with `COLLECT_BUDGET_USD = 12` (the pilot measured $0.70 for 60 requests, so expect about $7)
+  - grades with `FROZEN_JUDGE` (`JUDGE_BUDGET_USD = 6`, up to 3 passes for rate limits)
+  - prints **train-only** summaries (`judge_outcomes.py --report-splits train`)
+  - runs the LLMRouterBench embedding test (`convert_llmrouterbench.py --embeddings`, both strong configurations)
+  - deletes the key and saves `smartroute_full_results.zip`
+  - **Kernel folder:** `D:\fyp\tools\kaggle-kernels\smartroute-full-run` (GPU, internet, both datasets attached). Not yet pushed. The auto-mode safety check blocked a push because Claude had promised not to push before the user was ready.
+- **Step 4, how to start it:**
+  - **Problem:** a Kaggle secret can only be attached to a notebook that already exists, and a pushed kernel runs at once.
+  - **Option A:** with the user's OK, push once (it stops at the secrets cell within seconds and spends nothing). The user then opens https://www.kaggle.com/code/k230713/smartroute-full-run, attaches `OPENROUTER_API_KEY`, checks Accelerator **GPU T4 x2**, and clicks Save Version → Save & Run All.
+  - **Option B:** the user imports `kaggle/smartroute_full_run.ipynb` in the Kaggle editor themselves.
+  - **When:** run it in the **morning or early afternoon Pakistan time**; evening GPU runs queued for 15–20+ minutes. Record the wait from push to running each time. Spend stops at the budget caps.
+  - **After it finishes:** download the zip with `kernels output … --file-pattern` (outputs only), into `D:\fyp\full_results`.
 - **Steps 5–7:** pick the weights so the oracle can meet the target (≥ 20% saving, ΔQ above −0.05) **using validation only**. Freeze them in EVALUATION_PROTOCOL.md **before** looking at test results.
 - **Step 8:** use `scripts/ratings.py export` and then `import`. `judge_outcomes.py --ratings` prints the agreement; the target is Spearman ≥ 0.6.
 - **Step 9:** all deviations are listed in EVALUATION_PROTOCOL.md, section 7.
