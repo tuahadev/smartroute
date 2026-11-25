@@ -27,7 +27,7 @@ Read this first. It summarises the build sessions held on the development laptop
      - privacy suite: 0 leaks, 0 over-blocked, precision and recall 1.00
      - held-out: 10/10 sensitive detected, 9/10 benign clean
      - one false alarm: GLiNER tagged "model" as a PERSON. This is the safe direction, and it is not tuned away.
-- **Kaggle GPU queue:** GPU runs in the Pakistan evening waited 15–20+ minutes and were cancelled, while an afternoon run started at once. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
+- **Kaggle GPU queue (observed waits):** 22 Nov afternoon started at once; 23 Nov and 24 Nov evening (19:22) waited 15–20+ min and were cancelled; 25 Nov 21:24 started at once. The wait is unpredictable; record each one. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
 - **Never run so far:** the OCR model, Docker and PostgreSQL.
 
 ### Is the router trained? Not yet (as of 24 Nov)
