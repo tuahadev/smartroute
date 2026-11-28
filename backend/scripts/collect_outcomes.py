@@ -7,6 +7,14 @@ automatically, and appended to data/outcomes.jsonl. The run is resumable: pairs
 already in the output file are skipped. It stops when measured spend reaches
 --budget-usd.
 
+Only calls that BROKE (status "failed": credit exhausted, rate limit, server error,
+timeout) are retried on the next run. They are moved to <out>.failed_attempts.jsonl
+for the record, and their cost still counts toward the budget. Real outcomes are kept:
+"ok", "abstained" (privacy or context window), and "empty"/"truncated"/"refused"
+(the model's own behaviour). If one model fails RETRY_STOP_AFTER times in a row the
+run stops with exit code 3 instead of filling the table with failures; fix the cause
+(for example add OpenRouter credit) and run again.
+
 Run it with the feature artifact already fitted (scripts/fit_features.py), because
 the context vector of each request is stored with its outcome.
 
@@ -16,6 +24,7 @@ the live learner.
 """
 
 import argparse
+import json
 import os
 import sys
 
@@ -30,6 +39,50 @@ from app.evaluation.workload import append_jsonl, ensure_documents, ensure_eval_
 from app.models import ModelEntry
 
 
+RETRYABLE = {"failed"}
+RETRY_STOP_AFTER = 5
+
+
+def resume_state(out_path: str) -> tuple[set, float, int]:
+    """Reads earlier output. Returns (pairs already done, money spent, failed rows moved).
+    Failed rows are moved to the side file so they are retried, and the main file is
+    rewritten without them."""
+    done, spent, moved = set(), 0.0, 0
+    side = out_path + ".failed_attempts.jsonl"
+    if os.path.exists(side):
+        spent += sum(r.get("cost_usd", 0.0) for r in load_jsonl(side))
+    if not os.path.exists(out_path):
+        return done, spent, moved
+    keep, failed = [], []
+    for row in load_jsonl(out_path):
+        (failed if row["status"] in RETRYABLE else keep).append(row)
+    spent += sum(r.get("cost_usd", 0.0) for r in keep + failed)
+    if failed:
+        for row in failed:
+            append_jsonl(side, row)
+        with open(out_path, "w", encoding="utf-8") as fh:
+            for row in keep:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+        moved = len(failed)
+    done = {(r["item_id"], r["model"]) for r in keep}
+    return done, spent, moved
+
+
+class FailureBreaker:
+    """Trips when one model fails `limit` times in a row (a broken provider or no credit)."""
+
+    def __init__(self, limit: int = RETRY_STOP_AFTER):
+        self.limit, self.streak, self.last_error = limit, {}, {}
+
+    def record(self, model: str, status: str, error: str | None) -> bool:
+        if status in RETRYABLE:
+            self.streak[model] = self.streak.get(model, 0) + 1
+            self.last_error[model] = (error or "")[:200]
+        else:
+            self.streak[model] = 0
+        return self.streak[model] >= self.limit
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--workload", default=_common.data_path("workload.jsonl"))
@@ -42,12 +95,10 @@ def main() -> int:
     args = parser.parse_args()
 
     items = [i for i in load_jsonl(args.workload) if i["split"] in args.splits][: args.limit]
-    done = set()
-    spent = 0.0
-    if os.path.exists(args.out):
-        for row in load_jsonl(args.out):
-            done.add((row["item_id"], row["model"]))
-            spent += row["cost_usd"]
+    done, spent, moved = resume_state(args.out)
+    if moved:
+        print(f"{moved} failed calls from an earlier run will be retried (kept in {args.out}.failed_attempts.jsonl)")
+    breaker = FailureBreaker()
 
     create_all()
     with SessionLocal() as db:
@@ -91,6 +142,12 @@ def main() -> int:
                 n += 1
                 if n % 25 == 0:
                     print(f"  {n}/{total} calls, ${spent:.4f} spent")
+                if breaker.record(model, outcome.status, outcome.error):
+                    print(f"STOPPED: {model} failed {breaker.limit} times in a row. Last error: "
+                          f"{breaker.last_error[model]!r}\n"
+                          "Fix the cause (for example OpenRouter credit or key limit) and run again: "
+                          "failed calls are retried, finished ones are skipped.")
+                    return 3
     print(f"Finished: {n} calls, ${spent:.4f} measured API spend. Output: {args.out}")
     return 0
 
