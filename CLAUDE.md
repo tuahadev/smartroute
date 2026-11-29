@@ -14,7 +14,7 @@ Read this first. It summarises the build sessions held on the development laptop
 
 **Current state (29 Nov):**
 - Steps 1–4 of the agreed plan are done. **Step 4 (the full QASPER run) finished on 28 Nov.** Its results are in `D:\fyp\full_results` (`extracted/data/outcomes_judged.jsonl` is the training table; `run_log.txt` is the readable log).
-- Next is **step 5**: choose the reward weights on the validation split only.
+- Step 5 is done: the weights are frozen (protocol 5.2, `evaluation/policy_frozen.json`). Next is **step 6**: train the frozen router on train. Always pass `--policy-json evaluation/policy_frozen.json`.
 - No router is trained yet.
 
 - **Laptop phase (9–17 Nov):** all code was written on a laptop that ran no models.
@@ -66,7 +66,7 @@ Read this first. It summarises the build sessions held on the development laptop
 | 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ✅ **Done 25 Nov:** 30/30 within one point, 24/30 the same, 0 clear disagreements, Spearman 0.91. The judge is accepted. The scored copy is `D:\fyp\pilot_results\data\judge_review_human.xlsx` (the user worked in an xlsx in Downloads). |
 | 3 | Prepare the full-run notebook | Claude | free | ✅ **Done 25 Nov:** `kaggle/smartroute_full_run.ipynb` (commit `447a7a3`), code uploaded to Kaggle. Created on Kaggle by a setup push at 21:24 PKT; version 1 stopped at the secrets cell as intended, spending $0. |
 | 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and clicks Save & Run All | about $10 (caps: $12 collection, $6 judge) | ✅ **Done 28 Nov** (version 3, code `5c85c3b`): 1,764 calls with 0 broken ones, 1,746 answers graded with 0 judge errors. Measured spend: **$5.64 collection + $2.68 judge = $8.32** (key usage went from $1.59 to $9.90). GPU queue wait about **6 hours** (Saturday: clicked about 16:00 PKT, started 22:05 PKT); 108 min collection. 353 train / 118 validation / 117 test requests have all 3 models. |
-| 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |
+| 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | ✅ **Done 29 Nov:** the rule was pre-registered in protocol 5.1 (`427c68a`); `scripts/choose_weights.py` ran it. Frozen: **0.5/0.3/0.2, C_ref $0.007456, L_ref 6.3873 s**, saved in `evaluation/policy_frozen.json`. On validation the oracle saves 95% with ΔQ +0.044; the frozen ridge saves 95% with ΔQ −0.019 but sends 99% to cheap. |
 | 6 | Train the frozen router on the **train** split and warm-start the bandits | Claude | free | after 5 |
 | 7 | Final evaluation on the **test** split: all routers vs baselines, streams, sensitivity, IPS | Claude | free | after 6 |
 | 8 | Blinded human ratings: 2 raters × 120 answers; report judge-vs-human agreement | two teammates | free | after 4 |

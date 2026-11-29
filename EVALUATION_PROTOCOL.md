@@ -14,8 +14,8 @@ This document fixes how the benchmark is run and scored, before the full run. It
 | Workload and splits | Frozen (built 22 Nov) |
 | Models and hardware | Frozen |
 | Quality metric (LLM judge) | **Frozen 23 Nov** |
-| C_ref, L_ref | Proposed from the pilot |
-| Reward weights | Pending: choose on the validation split |
+| C_ref, L_ref | **Frozen 29 Nov:** $0.007456 and 6.3873 s, measured on the full train split (section 5.2) |
+| Reward weights | **Frozen 29 Nov:** 0.5/0.3/0.2, chosen on the validation split by the rule in section 5.1 |
 | Privacy detectors (over-blocking fix) | **Fixed and measured 24 Nov.** Suite: 0 leaks, 0 over-blocked, precision and recall 1.00. Held-out: 10/10 sensitive, 9/10 benign. The privacy-suite numbers for the report come from this run. |
 | Judge-vs-human agreement | Pending: needs the blinded ratings |
 
@@ -136,9 +136,9 @@ Any extra dataset is added only by an amendment (section 8), before validation o
 
 - **Reward:** R = 0.5·Q + 0.3·(1 − min(cost / C_ref, 1)) + 0.2·(1 − min(latency / L_ref, 1)).
 - **Mode:** "split". The router learns quality and calculates cost and latency. **This is a deviation from the proposal** (see section 7).
-- **C_ref = $0.0080 (proposed).** This is the median measured cost of a strong-model request in the pilot. The old default of $0.002 made the strong model impossible to choose.
-- **L_ref = 8.3 s (proposed).** This is the 90th percentile of measured latency in the pilot.
-- **Weights: pending.** Choose them on the **validation** split so that the oracle can meet the target (at least 20% cheaper than strong-only, with a quality difference above −0.05). Then freeze them here. With the frozen judge and the default 0.5/0.3/0.2, the pilot oracle already meets it: 95% cheaper, quality difference −0.004.
+- **C_ref = $0.007456 (frozen 29 Nov; the pilot proposed $0.0080).** This is the median measured cost of a completed strong-model request on the full train split. The old default of $0.002 made the strong model impossible to choose.
+- **L_ref = 6.3873 s (frozen 29 Nov; the pilot proposed 8.3 s).** This is the 90th percentile of the latency of completed calls on the full train split.
+- **Weights: 0.5/0.3/0.2 (frozen 29 Nov, section 5.2).** They were chosen on the **validation** split so that the oracle can meet the target (at least 20% cheaper than strong-only, with a quality difference above −0.05). With the frozen judge and the default 0.5/0.3/0.2, the pilot oracle already meets it: 95% cheaper, quality difference −0.004.
 
 ### 5.1 Selection rule for step 5 (written 29 Nov 2026, before any validation result was computed)
 
@@ -154,6 +154,23 @@ The full run's validation and test splits had not been summarised when this rule
 5. **Freeze** the chosen weights, C_ref and L_ref here, and commit, before `evaluate.py` is run on the test split.
 
 Script: `scripts/choose_weights.py` (reads only the train and validation rows).
+
+### 5.2 Result of step 5 (29 Nov 2026), frozen
+
+Validation split: 118 requests, baseline strong-only (claude-sonnet). The rule was committed (`427c68a`) and the script (`3204951`) before this was run. Test results have not been computed.
+
+| Weights | Oracle saving | Oracle ΔQ [95% CI] | Oracle meets target | Frozen ridge saving | Frozen ridge ΔQ [95% CI] | Frozen ridge mix local/cheap/strong |
+|---|---|---|---|---|---|---|
+| **0.5/0.3/0.2** | 95.1% | +0.044 [+0.017, +0.077] | **yes → chosen** | 94.9% | −0.019 [−0.039, +0.000] | 1% / 99% / 0% |
+| 0.6/0.3/0.1 | 95.4% | +0.044 [+0.017, +0.077] | yes | 94.9% | −0.019 [−0.039, +0.000] | 1% / 98% / 1% |
+| 0.7/0.2/0.1 | 92.4% | +0.057 [+0.034, +0.085] | yes | 94.9% | −0.019 [−0.039, +0.000] | 1% / 98% / 1% |
+| 0.8/0.1/0.1 | 88.7% | +0.066 [+0.042, +0.094] | yes | 94.9% | −0.019 [−0.039, +0.000] | 1% / 98% / 1% |
+
+- **Frozen settings:** weights 0.5/0.3/0.2, C_ref $0.007456, L_ref 6.3873 s, reward mode "split". They are saved as `evaluation/policy_frozen.json`; pass that file to `evaluate.py --policy-json` for the test-split evaluation.
+- **Reading, for information only:**
+  - The oracle meets the target with every candidate, so the default weights stand.
+  - The frozen router also meets the target on validation, but it sends almost everything to the cheap model. The oracle sends about a quarter of requests to the local model at higher quality. That gap is what the learned routers have to close on test.
+- The full numbers are in `evaluation/weights_choice_validation.json`.
 
 ## 6. Pilot results with the frozen judge (train split, 60 requests)
 
@@ -188,6 +205,7 @@ Source: `pilot_routing_with_judge.json` and the judged outcome files in the pilo
 |---|---|---|
 | 23 Nov 2026 | Judge rubric v1 → v2 for summary and explain | v1 penalised details absent from the abstract, so 54 of 60 answers scored 3. Done before the protocol was frozen; the pilot was re-graded. |
 | 23 Nov 2026 | LLMRouterBench added as a **secondary, exploratory** benchmark (section 9) | It gives a free, independent check of the routers on 3,184 questions. Its test split was looked at while the converter was built, so these runs are exploratory, not confirmatory. |
+| 29 Nov 2026 | C_ref and L_ref re-measured on the full train split ($0.0080 → $0.007456; 8.3 s → 6.3873 s); weights frozen at 0.5/0.3/0.2 (section 5.2) | The definitions are unchanged, and the full train split has six times the pilot's data. The rule was written and committed before any validation result was computed, and no test result was looked at. |
 
 ## 9. Secondary benchmark: LLMRouterBench (exploratory)
 

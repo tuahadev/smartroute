@@ -1,0 +1,150 @@
+{
+  "c_ref_usd": 0.007456,
+  "l_ref_s": 6.3873,
+  "candidates": [
+    {
+      "weights": "0.5/0.3/0.2",
+      "oracle": {
+        "cost_saving": 0.9508252748568491,
+        "quality_diff": 0.04449152542372881,
+        "quality_diff_ci": [
+          0.017094017094017096,
+          0.07693089430894305
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.23728813559322035,
+          "claude-haiku": 0.7542372881355932,
+          "claude-sonnet": 0.00847457627118644
+        },
+        "quality": 0.7351694915254238,
+        "cost_usd": 0.0004733542372881357
+      },
+      "frozen-ridge": {
+        "cost_saving": 0.9493868103927935,
+        "quality_diff": -0.019067796610169493,
+        "quality_diff_ci": [
+          -0.03893932644333571,
+          4.734848484822647e-05
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.00847457627118644,
+          "claude-haiku": 0.9915254237288136,
+          "claude-sonnet": 0.0
+        },
+        "quality": 0.6716101694915254,
+        "cost_usd": 0.00048720084745762716
+      }
+    },
+    {
+      "weights": "0.6/0.3/0.1",
+      "oracle": {
+        "cost_saving": 0.9540727587105499,
+        "quality_diff": 0.04449152542372881,
+        "quality_diff_ci": [
+          0.017094017094017096,
+          0.07693089430894305
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.2966101694915254,
+          "claude-haiku": 0.6949152542372882,
+          "claude-sonnet": 0.00847457627118644
+        },
+        "quality": 0.7351694915254238,
+        "cost_usd": 0.00044209406779661026
+      },
+      "frozen-ridge": {
+        "cost_saving": 0.9493868103927935,
+        "quality_diff": -0.019067796610169493,
+        "quality_diff_ci": [
+          -0.03893932644333571,
+          4.734848484822647e-05
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.00847457627118644,
+          "claude-haiku": 0.9830508474576272,
+          "claude-sonnet": 0.00847457627118644
+        },
+        "quality": 0.6716101694915254,
+        "cost_usd": 0.00048720084745762716
+      }
+    },
+    {
+      "weights": "0.7/0.2/0.1",
+      "oracle": {
+        "cost_saving": 0.9239986477254319,
+        "quality_diff": 0.057203389830508475,
+        "quality_diff_ci": [
+          0.034086093990755004,
+          0.08478260869565217
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.2288135593220339,
+          "claude-haiku": 0.7288135593220338,
+          "claude-sonnet": 0.0423728813559322
+        },
+        "quality": 0.7478813559322034,
+        "cost_usd": 0.0007315864406779662
+      },
+      "frozen-ridge": {
+        "cost_saving": 0.9493868103927935,
+        "quality_diff": -0.019067796610169493,
+        "quality_diff_ci": [
+          -0.03893932644333571,
+          4.734848484822647e-05
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.00847457627118644,
+          "claude-haiku": 0.9830508474576272,
+          "claude-sonnet": 0.00847457627118644
+        },
+        "quality": 0.6716101694915254,
+        "cost_usd": 0.00048720084745762716
+      }
+    },
+    {
+      "weights": "0.8/0.1/0.1",
+      "oracle": {
+        "cost_saving": 0.8868907721346923,
+        "quality_diff": 0.06567796610169492,
+        "quality_diff_ci": [
+          0.041657608695652174,
+          0.09423155737704918
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.1864406779661017,
+          "claude-haiku": 0.7372881355932204,
+          "claude-sonnet": 0.07627118644067797
+        },
+        "quality": 0.7563559322033898,
+        "cost_usd": 0.0010887855932203388
+      },
+      "frozen-ridge": {
+        "cost_saving": 0.9493868103927935,
+        "quality_diff": -0.019067796610169493,
+        "quality_diff_ci": [
+          -0.03893932644333571,
+          4.734848484822647e-05
+        ],
+        "meets_target": true,
+        "share": {
+          "local-default": 0.00847457627118644,
+          "claude-haiku": 0.9830508474576272,
+          "claude-sonnet": 0.00847457627118644
+        },
+        "quality": 0.6716101694915254,
+        "cost_usd": 0.00048720084745762716
+      }
+    }
+  ],
+  "chosen": "0.5/0.3/0.2",
+  "target_reachable": true,
+  "n_train": 353,
+  "n_validation": 118
+}
