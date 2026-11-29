@@ -140,6 +140,21 @@ Any extra dataset is added only by an amendment (section 8), before validation o
 - **L_ref = 8.3 s (proposed).** This is the 90th percentile of measured latency in the pilot.
 - **Weights: pending.** Choose them on the **validation** split so that the oracle can meet the target (at least 20% cheaper than strong-only, with a quality difference above −0.05). Then freeze them here. With the frozen judge and the default 0.5/0.3/0.2, the pilot oracle already meets it: 95% cheaper, quality difference −0.004.
 
+### 5.1 Selection rule for step 5 (written 29 Nov 2026, before any validation result was computed)
+
+The full run's validation and test splits had not been summarised when this rule was written. Only train-split summaries had been printed.
+
+1. **Confirm C_ref and L_ref on the full train split (353 requests),** using the same definitions as the pilot:
+   - C_ref is the median cost of a strong-model call.
+   - L_ref is the 90th percentile of latency over all calls.
+   - Both are measured on the train split only. These values replace the pilot's proposed values, because the definition is unchanged and there is six times more data.
+2. **Candidate weights,** in this order: 0.5/0.3/0.2 (default), 0.6/0.3/0.1, 0.7/0.2/0.1, 0.8/0.1/0.1. The quality weight rises step by step, and no candidate lowers it below the default.
+3. **For each candidate, on the validation split (118 requests):** compute the oracle's cost saving against strong-only and the quality difference with its document-clustered 95% CI. Also train the frozen ridge router on train and report the same numbers for it, for information only.
+4. **Choice:** take the **first** candidate in that order whose **oracle** meets the target (saving ≥ 20% and the lower CI bound of the quality difference > −0.05). The frozen router's validation result does not affect the choice; it is only reported. If no candidate meets the target, keep 0.5/0.3/0.2 and report that the target is not reachable.
+5. **Freeze** the chosen weights, C_ref and L_ref here, and commit, before `evaluate.py` is run on the test split.
+
+Script: `scripts/choose_weights.py` (reads only the train and validation rows).
+
 ## 6. Pilot results with the frozen judge (train split, 60 requests)
 
 These are for planning only and are not reported as results. Mean quality per tier counts failed calls as 0.
