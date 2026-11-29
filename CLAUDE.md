@@ -10,12 +10,11 @@ Read this first. It summarises the build sessions held on the development laptop
   - `FYP Proposal.pdf`
   - `SmartRoute_LLM_Routing_Research_Guide.pdf`, which the build follows
 
-## Where we are now (last session: 25 November 2026)
+## Where we are now (last session: 29 November 2026)
 
-**Current state (25 Nov):**
-- Steps 1–3 of the agreed plan are done.
-- The full-run notebook exists on Kaggle (https://www.kaggle.com/code/k230713/smartroute-full-run).
-- **Waiting for the user** to attach the `OPENROUTER_API_KEY` secret and start step 4 with Save & Run All. They will say when it has started.
+**Current state (29 Nov):**
+- Steps 1–4 of the agreed plan are done. **Step 4 (the full QASPER run) finished on 28 Nov.** Its results are in `D:\fyp\full_results` (`extracted/data/outcomes_judged.jsonl` is the training table; `run_log.txt` is the readable log).
+- Next is **step 5**: choose the reward weights on the validation split only.
 - No router is trained yet.
 
 - **Laptop phase (9–17 Nov):** all code was written on a laptop that ran no models.
@@ -33,7 +32,17 @@ Read this first. It summarises the build sessions held on the development laptop
      - privacy suite: 0 leaks, 0 over-blocked, precision and recall 1.00
      - held-out: 10/10 sensitive detected, 9/10 benign clean
      - one false alarm: GLiNER tagged "model" as a PERSON. This is the safe direction, and it is not tuned away.
-- **Kaggle GPU queue (observed waits):** 22 Nov afternoon started at once; 23 Nov and 24 Nov evening (19:22) waited 15–20+ min and were cancelled; 25 Nov 21:24 started at once. The wait is unpredictable; record each one. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
+- **Full run, train split only (28 Nov, judge score 0–1):**
+  - Cheap ≈ strong almost everywhere: doc_qa 0.70 vs 0.70, summary 0.73 vs 0.73, explain 0.68 vs 0.70, long 0.94 vs 0.95, unanswerable 0.97 vs 1.00. The only real gap is stress_failure, 0.58 vs 0.65.
+  - Strong costs about 17–20× more than cheap; local is free at 0.48–0.82 and slower on long inputs.
+  - Judge vs lexical Spearman is only 0.29, which confirms the lexical score was a poor quality measure.
+  - The 14 unsuccessful calls are real outcomes (privacy or context-window abstentions, 1 truncated). There were no broken calls.
+- **LLMRouterBench with embeddings (exploratory, run 28 Nov):**
+  - With claude-sonnet-4 as strong: the cheap model beats strong, so the routers pick "always cheap" (saving 93%, ΔQ +0.067, target met).
+  - With gpt-5 as strong: the routers still collapse to cheap and miss the target (ΔQ −0.134). The oracle shows 70% saving with ΔQ +0.027 is possible, so the features do not capture when strong is needed.
+  - Higher quality weights move the routing toward strong (at 0.8/0.1/0.1: 47.5% strong, ΔQ −0.031).
+- **Kaggle GPU accelerators:** this account is offered only None, GPU T4 x2 and TPU v5e-8 (P100 is retired). GPU quota is 30 h/week.
+- **Kaggle GPU queue (observed waits):** 28 Nov (Saturday) about 6 h, 16:00 → 22:05 PKT; 22 Nov afternoon started at once; 23 Nov and 24 Nov evening (19:22) waited 15–20+ min and were cancelled; 25 Nov 21:24 started at once. The wait is unpredictable; record each one. CPU runs start immediately. Schedule GPU runs (the full benchmark) for morning or early afternoon Pakistan time.
 - **Never run so far:** the OCR model, Docker and PostgreSQL.
 
 ### Is the router trained? Not yet (as of 24 Nov)
@@ -56,7 +65,7 @@ Read this first. It summarises the build sessions held on the development laptop
 | 1 | Check the privacy fix with all detectors on | Claude | free | ✅ **Done 24 Nov:** 0 leaks, 0 over-blocked, held-out 10/10 and 9/10 |
 | 2 | Review `judge_review.csv` (30 answers) | the user and team | free | ✅ **Done 25 Nov:** 30/30 within one point, 24/30 the same, 0 clear disagreements, Spearman 0.91. The judge is accepted. The scored copy is `D:\fyp\pilot_results\data\judge_review_human.xlsx` (the user worked in an xlsx in Downloads). |
 | 3 | Prepare the full-run notebook | Claude | free | ✅ **Done 25 Nov:** `kaggle/smartroute_full_run.ipynb` (commit `447a7a3`), code uploaded to Kaggle. Created on Kaggle by a setup push at 21:24 PKT; version 1 stopped at the secrets cell as intended, spending $0. |
-| 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and clicks Save & Run All | about $10 (caps: $12 collection, $6 judge) | ⏳ **Ready, waiting for the user to start it** |
+| 4 | Full QASPER benchmark on Kaggle (GPU) | the user attaches the `OPENROUTER_API_KEY` secret and clicks Save & Run All | about $10 (caps: $12 collection, $6 judge) | ✅ **Done 28 Nov** (version 3, code `5c85c3b`): 1,764 calls with 0 broken ones, 1,746 answers graded with 0 judge errors. Measured spend: **$5.64 collection + $2.68 judge = $8.32** (key usage went from $1.59 to $9.90). GPU queue wait about **6 hours** (Saturday: clicked about 16:00 PKT, started 22:05 PKT); 108 min collection. 353 train / 118 validation / 117 test requests have all 3 models. |
 | 5 | Choose the reward weights on the **validation** split and freeze them in the protocol | Claude | free | after 4 |
 | 6 | Train the frozen router on the **train** split and warm-start the bandits | Claude | free | after 5 |
 | 7 | Final evaluation on the **test** split: all routers vs baselines, streams, sensitivity, IPS | Claude | free | after 6 |
