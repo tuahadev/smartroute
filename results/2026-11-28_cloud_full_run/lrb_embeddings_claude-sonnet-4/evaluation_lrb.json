@@ -1,0 +1,515 @@
+{
+  "synthetic": false,
+  "policy": {
+    "cloud_enabled": true,
+    "allow_confidential_cloud_default": false,
+    "require_consent_for_confidential": true,
+    "blocking_entity_types": [
+      "PERSON",
+      "EMAIL",
+      "PHONE",
+      "NATIONAL_ID",
+      "CREDIT_CARD",
+      "BANK_ACCOUNT",
+      "ADDRESS",
+      "OTHER"
+    ],
+    "exempt_person_in_public_documents": true,
+    "audit_preview_chars": 160,
+    "allow_self_registration": false,
+    "allow_platform_credentials": true,
+    "users_may_pin_model": true,
+    "routing_policy": "rules",
+    "reward_mode": "split",
+    "weights": {
+      "quality": 0.5,
+      "cost": 0.3,
+      "latency": 0.2
+    },
+    "c_ref_usd": 0.009663,
+    "l_ref_s": 28.927859034482758,
+    "eps_start": 0.1,
+    "eps_end": 0.02,
+    "eps_decay_steps": 1000,
+    "update_batch_size": 50,
+    "ridge_lambda": 1.0,
+    "linucb_alpha": 0.5,
+    "linucb_gamma": 0.995,
+    "max_retries": 1,
+    "output_caps": {
+      "explain": 400,
+      "doc_qa": 500,
+      "summary": 800,
+      "chat": 1024
+    },
+    "context_safety_margin": 0.1,
+    "retrieval_top_k": 5,
+    "history_budget_tokens": 2000,
+    "history_summary_enabled": true,
+    "cache_enabled": true,
+    "cache_ttl_s": 3600,
+    "global_monthly_budget_usd": 100.0,
+    "session_expiry_minutes": 60,
+    "metadata_retention_days": 30,
+    "audit_retention_days": 365
+  },
+  "static": {
+    "n_train": 1912,
+    "n_validation": 637,
+    "n_test": 635,
+    "documents_test": 635,
+    "baseline": "strong-claude-sonnet-4",
+    "policies": {
+      "only:local-llama-8b": {
+        "n": 635,
+        "quality": 0.2173228346456693,
+        "cost_usd": 0.0,
+        "latency_p50_s": 17.640520896551728,
+        "latency_p95_s": 343.98230343448273,
+        "reward": 0.47950080371243947,
+        "regret": 0.3226491120217428,
+        "failure_rate": 0.0,
+        "local_share": 1.0,
+        "share": {
+          "local-llama-8b": 1.0,
+          "cheap-qwen3-235b-a22b-2507": 0.0,
+          "strong-claude-sonnet-4": 0.0
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": -0.4251968503937008,
+        "quality_diff_ci": [
+          -0.462992125984252,
+          -0.384251968503937
+        ],
+        "cost_saving": 1.0,
+        "cost_saving_ci": [
+          1.0,
+          1.0
+        ],
+        "meets_target": false
+      },
+      "only:cheap-qwen3-235b-a22b-2507": {
+        "n": 635,
+        "quality": 0.7094488188976378,
+        "cost_usd": 0.000973314377952756,
+        "latency_p50_s": 4.428721191414805,
+        "latency_p95_s": 28.48594768988167,
+        "reward": 0.7749893803382208,
+        "regret": 0.027160535395961298,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 1.0,
+          "strong-claude-sonnet-4": 0.0
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.06692913385826772,
+        "quality_diff_ci": [
+          0.03228346456692913,
+          0.09763779527559055
+        ],
+        "cost_saving": 0.9313672762113021,
+        "cost_saving_ci": [
+          0.9233732479019477,
+          0.9383197346084517
+        ],
+        "meets_target": true
+      },
+      "only:strong-claude-sonnet-4": {
+        "n": 635,
+        "quality": 0.6425196850393701,
+        "cost_usd": 0.014181491338582678,
+        "latency_p50_s": 5.003194748358863,
+        "latency_p95_s": 18.851480671043035,
+        "reward": 0.5202271020895135,
+        "regret": 0.2819228136446686,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 0.0,
+          "strong-claude-sonnet-4": 1.0
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.0,
+        "quality_diff_ci": [
+          0.0,
+          0.0
+        ],
+        "cost_saving": 0.0,
+        "cost_saving_ci": [
+          0.0,
+          0.0
+        ],
+        "meets_target": false
+      },
+      "rules": {
+        "n": 635,
+        "quality": 0.6645669291338583,
+        "cost_usd": 0.001359408755905512,
+        "latency_p50_s": 4.842727935813276,
+        "latency_p95_s": 34.48812795181775,
+        "reward": 0.7418120081480127,
+        "regret": 0.06033790758616949,
+        "failure_rate": 0.0,
+        "local_share": 0.07874015748031496,
+        "share": {
+          "local-llama-8b": 0.07874015748031496,
+          "cheap-qwen3-235b-a22b-2507": 0.8913385826771654,
+          "strong-claude-sonnet-4": 0.029921259842519685
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.02204724409448819,
+        "quality_diff_ci": [
+          -0.014960629921259842,
+          0.05669291338582677
+        ],
+        "cost_saving": 0.9041420451876556,
+        "cost_saving_ci": [
+          0.8775081579859819,
+          0.9234687215517517
+        ],
+        "meets_target": true
+      },
+      "frozen-ridge": {
+        "n": 635,
+        "quality": 0.7094488188976378,
+        "cost_usd": 0.000973314377952756,
+        "latency_p50_s": 4.428721191414805,
+        "latency_p95_s": 28.48594768988167,
+        "reward": 0.7749893803382208,
+        "regret": 0.027160535395961298,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 1.0,
+          "strong-claude-sonnet-4": 0.0
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.06692913385826772,
+        "quality_diff_ci": [
+          0.03228346456692913,
+          0.09763779527559055
+        ],
+        "cost_saving": 0.9313672762113021,
+        "cost_saving_ci": [
+          0.9233732479019477,
+          0.9383197346084517
+        ],
+        "meets_target": true
+      },
+      "knn": {
+        "n": 635,
+        "quality": 0.7078740157480315,
+        "cost_usd": 0.0009991197637795276,
+        "latency_p50_s": 4.47004199737188,
+        "latency_p95_s": 28.48594768988167,
+        "reward": 0.772090881229932,
+        "regret": 0.03005903450425021,
+        "failure_rate": 0.0,
+        "local_share": 0.015748031496062992,
+        "share": {
+          "local-llama-8b": 0.015748031496062992,
+          "cheap-qwen3-235b-a22b-2507": 0.9779527559055118,
+          "strong-claude-sonnet-4": 0.006299212598425197
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.06535433070866142,
+        "quality_diff_ci": [
+          0.030708661417322834,
+          0.09606299212598425
+        ],
+        "cost_saving": 0.9295476237353623,
+        "cost_saving_ci": [
+          0.9211502362016938,
+          0.9371105354269673
+        ],
+        "meets_target": true
+      },
+      "oracle": {
+        "n": 635,
+        "quality": 0.7763779527559055,
+        "cost_usd": 0.0017198457952755906,
+        "latency_p50_s": 4.588728848007008,
+        "latency_p95_s": 25.878421404511585,
+        "reward": 0.8021499157341822,
+        "regret": 0.0,
+        "failure_rate": 0.0,
+        "local_share": 0.10393700787401575,
+        "share": {
+          "local-llama-8b": 0.10393700787401575,
+          "cheap-qwen3-235b-a22b-2507": 0.8346456692913385,
+          "strong-claude-sonnet-4": 0.06141732283464567
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.13385826771653545,
+        "quality_diff_ci": [
+          0.1078740157480315,
+          0.15986220472440935
+        ],
+        "cost_saving": 0.878726027170604,
+        "cost_saving_ci": [
+          0.8315384848310999,
+          0.9132033389288831
+        ],
+        "meets_target": true
+      },
+      "bandit": {
+        "n": 635,
+        "quality": 0.7034120734908137,
+        "cost_usd": 0.0011081213700787403,
+        "latency_p50_s": 4.457662400350416,
+        "latency_p95_s": 29.56187803832675,
+        "reward": 0.7695523115634225,
+        "regret": 0.03259760417075969,
+        "failure_rate": 0.0,
+        "local_share": 0.009448818897637795,
+        "share": {
+          "local-llama-8b": 0.009448818897637795,
+          "cheap-qwen3-235b-a22b-2507": 0.9779527559055118,
+          "strong-claude-sonnet-4": 0.012598425196850394
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.05669291338582677,
+        "quality_diff_ci": [
+          0.02283464566929134,
+          0.08897637795275591
+        ],
+        "cost_saving": 0.9169743850446301,
+        "cost_saving_ci": [
+          0.8979221252429403,
+          0.9316464748618278
+        ],
+        "quality_seed_sd": 0.003540876000848308,
+        "cost_usd_seed_sd": 6.08060228661771e-05,
+        "reward_seed_sd": 0.0022328140259325058,
+        "regret_seed_sd": 0.002232814025932521,
+        "meets_target": true
+      },
+      "linucb": {
+        "n": 635,
+        "quality": 0.7094488188976378,
+        "cost_usd": 0.0009733143779527559,
+        "latency_p50_s": 4.428721191414805,
+        "latency_p95_s": 28.48594768988167,
+        "reward": 0.7749893803382207,
+        "regret": 0.027160535395961295,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 1.0,
+          "strong-claude-sonnet-4": 0.0
+        },
+        "baseline": "strong-claude-sonnet-4",
+        "quality_diff": 0.06692913385826772,
+        "quality_diff_ci": [
+          0.03228346456692913,
+          0.09763779527559055
+        ],
+        "cost_saving": 0.9313672762113021,
+        "cost_saving_ci": [
+          0.9233732479019477,
+          0.9383197346084517
+        ],
+        "quality_seed_sd": 0.0,
+        "cost_usd_seed_sd": 1.0842021724855044e-19,
+        "reward_seed_sd": 1.1102230246251565e-16,
+        "regret_seed_sd": 3.469446951953614e-18,
+        "meets_target": true
+      },
+      "random@cost-of-frozen-ridge": {
+        "mix": {
+          "local-llama-8b": 0.9313672762113021,
+          "strong-claude-sonnet-4": 0.06863272378869785
+        },
+        "quality": 0.2465052526345644,
+        "cost_usd": 0.000973314377952756,
+        "reward": 0.48229596049988926
+      },
+      "random@cost-of-bandit": {
+        "mix": {
+          "local-llama-8b": 0.921861435893985,
+          "strong-claude-sonnet-4": 0.07813856410601508
+        },
+        "quality": 0.2505471059978332,
+        "cost_usd": 0.0011081213700787403,
+        "reward": 0.4826830981889772
+      }
+    },
+    "oracle_share": {
+      "local-llama-8b": 0.10393700787401575,
+      "cheap-qwen3-235b-a22b-2507": 0.8346456692913385,
+      "strong-claude-sonnet-4": 0.06141732283464567
+    }
+  },
+  "streams": {
+    "stationary": {
+      "change": null,
+      "rules": {
+        "reward_second_half": 0.7418120081480127,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7418120081480127,
+        "cumulative_regret": 306.51657053774136
+      },
+      "frozen": {
+        "reward_second_half": 0.774989380338221,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7749893803382207,
+        "cumulative_regret": 137.97551981148345
+      },
+      "bandit": {
+        "reward_second_half": 0.7720903633784825,
+        "reward_second_half_sd": 0.00014827813382279533,
+        "reward_overall": 0.7703285618072822,
+        "cumulative_regret": 161.65247794865238
+      },
+      "linucb": {
+        "reward_second_half": 0.774989380338221,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7749893803382207,
+        "cumulative_regret": 137.97551981148345
+      }
+    },
+    "task_shift": {
+      "change": null,
+      "rules": {
+        "reward_second_half": 0.7418120081480127,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7418120081480127,
+        "cumulative_regret": 306.5165705377414
+      },
+      "frozen": {
+        "reward_second_half": 0.7749893803382207,
+        "reward_second_half_sd": 1.1102230246251565e-16,
+        "reward_overall": 0.774989380338221,
+        "cumulative_regret": 137.97551981148345
+      },
+      "bandit": {
+        "reward_second_half": 0.7710429547223446,
+        "reward_second_half_sd": 0.0001592046302672293,
+        "reward_overall": 0.769585689313743,
+        "cumulative_regret": 165.4262702158311
+      },
+      "linucb": {
+        "reward_second_half": 0.7749893803382207,
+        "reward_second_half_sd": 1.1102230246251565e-16,
+        "reward_overall": 0.774989380338221,
+        "cumulative_regret": 137.97551981148345
+      }
+    },
+    "latency_drift": {
+      "change": "latency of local-llama-8b x4.0 at 50%",
+      "rules": {
+        "reward_second_half": 0.7371427724330776,
+        "reward_second_half_sd": 0.0,
+        "reward_overall": 0.7394773902905452,
+        "cumulative_regret": 308.70186526291064
+      },
+      "frozen": {
+        "reward_second_half": 0.774989380338221,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7749893803382207,
+        "cumulative_regret": 128.30095582071803
+      },
+      "bandit": {
+        "reward_second_half": 0.7716552494000126,
+        "reward_second_half_sd": 0.00013069799555289087,
+        "reward_overall": 0.7701110048180473,
+        "cumulative_regret": 153.08310346320016
+      },
+      "linucb": {
+        "reward_second_half": 0.774989380338221,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.7749893803382207,
+        "cumulative_regret": 128.30095582071803
+      }
+    },
+    "quality_drop": {
+      "change": "quality of cheap-qwen3-235b-a22b-2507 x0.5 at 50%",
+      "rules": {
+        "reward_second_half": 0.585906496336989,
+        "reward_second_half_sd": 6.409875621278546e-17,
+        "reward_overall": 0.6638592522425008,
+        "cumulative_regret": 383.83272007499176
+      },
+      "frozen": {
+        "reward_second_half": 0.5976271756138115,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.6863082779760162,
+        "cumulative_regret": 269.7916693487335
+      },
+      "bandit": {
+        "reward_second_half": 0.5968771087853066,
+        "reward_second_half_sd": 0.00011465658110295603,
+        "reward_overall": 0.6827219345106942,
+        "cumulative_regret": 288.0102941525692
+      },
+      "linucb": {
+        "reward_second_half": 0.5978621339530173,
+        "reward_second_half_sd": 0.0001194430502165052,
+        "reward_overall": 0.6864257571456193,
+        "cumulative_regret": 269.1948751671503
+      }
+    }
+  },
+  "sensitivity": {
+    "0.5/0.3/0.2": {
+      "cost_saving": 0.9313672762113021,
+      "quality_diff": 0.06692913385826772,
+      "quality_diff_ci": [
+        0.03265748031496063,
+        0.09647637795275589
+      ],
+      "strong_share": 0.0
+    },
+    "0.6/0.3/0.1": {
+      "cost_saving": 0.9313672762113021,
+      "quality_diff": 0.06692913385826772,
+      "quality_diff_ci": [
+        0.03265748031496063,
+        0.09647637795275589
+      ],
+      "strong_share": 0.0
+    },
+    "0.7/0.2/0.1": {
+      "cost_saving": 0.9313672762113021,
+      "quality_diff": 0.06692913385826772,
+      "quality_diff_ci": [
+        0.03265748031496063,
+        0.09647637795275589
+      ],
+      "strong_share": 0.0
+    },
+    "0.4/0.4/0.2": {
+      "cost_saving": 0.9313672762113021,
+      "quality_diff": 0.06692913385826772,
+      "quality_diff_ci": [
+        0.03265748031496063,
+        0.09647637795275589
+      ],
+      "strong_share": 0.0
+    },
+    "0.8/0.1/0.1": {
+      "cost_saving": 0.9264617905538849,
+      "quality_diff": 0.06692913385826772,
+      "quality_diff_ci": [
+        0.03265748031496063,
+        0.09647637795275589
+      ],
+      "strong_share": 0.014173228346456693
+    }
+  },
+  "ips_check": {
+    "ips": 0.7703759751826528,
+    "snips": 0.7747164519729314,
+    "effective_sample_size": 4377.999999999998,
+    "true_value": 0.7749893803382208
+  },
+  "target": {
+    "saving": 0.2,
+    "quality_margin": -0.05
+  }
+}

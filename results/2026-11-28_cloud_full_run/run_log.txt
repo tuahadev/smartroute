@@ -1,0 +1,345 @@
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+0.00s - Debugger warning: It seems that frozen modules are being used, which may
+0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off
+0.00s - to python to disable frozen modules.
+0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.
+Session started 2026-11-28 17:05:11 UTC (compare with the push time to measure the GPU queue wait)
+OpenRouter key loaded.
+SmartRoute code: 5c85c3b 2026-11-28 Collection: retry broken calls on resume, stop early when a model keeps failing (branch llm-judge)
+>>> Installing ollama to /usr/local
+>>> Downloading ollama-linux-amd64.tar.zst
+#=#=#                                                                                                                                                     0.0%                                                                           0.8%#                                                                          2.2%##                                                                         4.2%####                                                                       6.3%#####                                                                      8.0%######                                                                     9.6%########                                                                  11.9%#########                                                                 13.8%###########                                                               15.7%############                                                              17.8%##############                                                            19.7%###############                                                           20.9%###############                                                           22.1%#################                                                         24.1%##################                                                        26.0%####################                                                      28.0%#####################                                                     29.2%#####################                                                     30.5%######################                                                    31.8%#######################                                                   33.0%########################                                                  33.6%########################                                                  34.3%#########################                                                 35.5%##########################                                                36.7%###########################                                               38.6%#############################                                             40.3%#############################                                             41.6%##############################                                            42.8%###############################                                           44.3%#################################                                         46.4%##################################                                        48.3%####################################                                      50.1%####################################                                      50.8%#####################################                                     51.9%######################################                                    53.4%#######################################                                   54.5%########################################                                  55.8%#########################################                                 57.1%##########################################                                59.0%###########################################                               61.0%#############################################                             62.9%##############################################                            64.8%################################################                          66.7%#################################################                         68.6%##################################################                        70.3%###################################################                       71.8%####################################################                      72.4%#####################################################                     73.7%#####################################################                     74.3%#####################################################                     74.9%######################################################                    75.8%########################################################                  78.0%########################################################                  78.6%#########################################################                 79.2%#########################################################                 80.4%###########################################################               83.1%#############################################################             85.0%##############################################################            86.4%###############################################################           87.7%################################################################          89.6%#################################################################         91.4%##################################################################        92.8%###################################################################       94.0%#####################################################################     95.9%#####################################################################     97.2%#######################################################################   99.1%#######################################################################   99.8%######################################################################## 100.0%
+>>> Creating ollama user...
+>>> Adding ollama user to video group...
+>>> Adding current user to ollama group...
+>>> Creating ollama systemd service...
+[1m[31mWARNING:[m systemd is not running
+[1m[31mWARNING:[m Unable to detect NVIDIA/AMD GPU. Install lspci or lshw to automatically detect and install GPU dependencies.
+>>> The Ollama API is now available at 127.0.0.1:11434.
+>>> Install complete. Run "ollama" from the command line.
+Ollama is running.
+]11;?\[6nNAME           ID              SIZE      MODIFIED      
+llama3.1:8b    46e0c10c039e    4.9 GB    5 seconds ago    
+Settings ready.
+features.json from the pilot: 268d56255906a14b
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 888 examples [00:00, 4661.91 examples/s]
+Generating train split: 888 examples [00:00, 4595.70 examples/s]
+
+Generating validation split: 0 examples [00:00, ? examples/s]
+Generating validation split: 281 examples [00:00, 8663.31 examples/s]
+
+Generating test split: 0 examples [00:00, ? examples/s]
+Generating test split: 416 examples [00:00, 8853.59 examples/s]
+Wrote 588 requests over 120 papers: {'doc_qa': 360, 'summary': 60, 'explain': 60, 'stress_long': 40, 'stress_unanswerable': 28, 'stress_failure': 40}
+WARNING: fewer than 40 unanswerable questions were available in the selected papers.
+Workload identical to the pilot (809322521df4da44); 120 paper texts written.
+short_prompt wall 5.4 s, generate 33 tok/s
+long_prompt  wall 5.1 s, generate 30 tok/s
+claude-haiku   cheap  openrouter anthropic/claude-haiku-5.5   $0.10 in / $0.50 out per M tokens
+claude-sonnet  strong openrouter anthropic/claude-sonnet-5.5  $2.00 in / $10.00 out per M tokens
+local-default  local  ollama     llama3.1:8b                  $0.00 in / $0.00 out per M tokens
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+local-default  ok         $0.00000    2.6 s  'A transformer is a type of neural network architecture that specializes in sequence-to-seq'
+claude-haiku   ok         $0.00004    1.8 s  'A transformer is a neural network architecture that processes sequences, such as text, usi'
+claude-sonnet  ok         $0.00182    2.2 s  'A transformer is a neural network architecture that uses self-attention to weigh the relat'
+1764 model calls planned, 0 already done, $0.0000 spent so far
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2965.66it/s]
+  25/1764 calls, $0.0547 spent
+  50/1764 calls, $0.1075 spent
+  75/1764 calls, $0.1800 spent
+  100/1764 calls, $0.2529 spent
+  125/1764 calls, $0.3141 spent
+  150/1764 calls, $0.3772 spent
+  175/1764 calls, $0.4369 spent
+  200/1764 calls, $0.5054 spent
+  225/1764 calls, $0.5708 spent
+  250/1764 calls, $0.6289 spent
+  275/1764 calls, $0.6941 spent
+  300/1764 calls, $0.7570 spent
+  325/1764 calls, $0.8165 spent
+  350/1764 calls, $0.8790 spent
+  375/1764 calls, $0.9530 spent
+  400/1764 calls, $1.0156 spent
+  425/1764 calls, $1.0822 spent
+  450/1764 calls, $1.1529 spent
+  475/1764 calls, $1.2146 spent
+  500/1764 calls, $1.2740 spent
+  525/1764 calls, $1.3348 spent
+  550/1764 calls, $1.3921 spent
+  575/1764 calls, $1.4589 spent
+  600/1764 calls, $1.5300 spent
+  625/1764 calls, $1.5765 spent
+  650/1764 calls, $1.6367 spent
+  675/1764 calls, $1.7023 spent
+  700/1764 calls, $1.7684 spent
+  725/1764 calls, $1.8291 spent
+  750/1764 calls, $1.8998 spent
+  775/1764 calls, $1.9636 spent
+  800/1764 calls, $2.0196 spent
+  825/1764 calls, $2.0898 spent
+  850/1764 calls, $2.1629 spent
+  875/1764 calls, $2.2272 spent
+  900/1764 calls, $2.2903 spent
+  925/1764 calls, $2.3467 spent
+  950/1764 calls, $2.4023 spent
+  975/1764 calls, $2.4680 spent
+  1000/1764 calls, $2.5369 spent
+  1025/1764 calls, $2.5926 spent
+  1050/1764 calls, $2.6597 spent
+  1075/1764 calls, $2.7146 spent
+  1100/1764 calls, $2.7996 spent
+  1125/1764 calls, $2.9040 spent
+  1150/1764 calls, $2.9899 spent
+  1175/1764 calls, $3.0764 spent
+  1200/1764 calls, $3.1783 spent
+  1225/1764 calls, $3.2503 spent
+  1250/1764 calls, $3.3287 spent
+  1275/1764 calls, $3.4239 spent
+  1300/1764 calls, $3.5095 spent
+  1325/1764 calls, $3.5920 spent
+  1350/1764 calls, $3.6906 spent
+  1375/1764 calls, $3.7809 spent
+  1400/1764 calls, $3.8726 spent
+  1425/1764 calls, $3.9716 spent
+  1450/1764 calls, $4.1533 spent
+  1475/1764 calls, $4.3862 spent
+  1500/1764 calls, $4.6215 spent
+  1525/1764 calls, $4.8340 spent
+  1550/1764 calls, $5.0379 spent
+  1575/1764 calls, $5.1669 spent
+  1600/1764 calls, $5.2245 spent
+  1625/1764 calls, $5.2753 spent
+  1650/1764 calls, $5.3384 spent
+  1675/1764 calls, $5.4006 spent
+  1700/1764 calls, $5.4592 spent
+  1725/1764 calls, $5.5281 spent
+  1750/1764 calls, $5.5908 spent
+Finished: 1764 calls, $5.6364 measured API spend. Output: /kaggle/working/smartroute/backend/data/outcomes.jsonl
+Collection took 108 min
+Frozen judge: {'model': 'openai/gpt-6.2-sol', 'reasoning_effort': 'low', 'rubric': 'judge-v2'}
+Judge settings: {"model": "openai/gpt-6.2-sol", "rubric": "judge-v2", "reasoning_effort": "low", "temperature": "not supported (fixed seed instead)", "seed": 13, "json_mode": true}
+Judge openai/gpt-6.2-sol (judge-v2): 1746 answers to grade, 0 cached, $0.0000 spent so far
+  50/1746 graded, $0.0671 spent
+  100/1746 graded, $0.1401 spent
+  150/1746 graded, $0.2040 spent
+  200/1746 graded, $0.2719 spent
+  250/1746 graded, $0.3361 spent
+  300/1746 graded, $0.4033 spent
+  350/1746 graded, $0.4707 spent
+  400/1746 graded, $0.5373 spent
+  450/1746 graded, $0.6057 spent
+  500/1746 graded, $0.6745 spent
+  550/1746 graded, $0.7373 spent
+  600/1746 graded, $0.8051 spent
+  650/1746 graded, $0.8698 spent
+  700/1746 graded, $0.9350 spent
+  750/1746 graded, $1.0046 spent
+  800/1746 graded, $1.0729 spent
+  850/1746 graded, $1.1414 spent
+  900/1746 graded, $1.2090 spent
+  950/1746 graded, $1.2709 spent
+  1000/1746 graded, $1.3420 spent
+  1050/1746 graded, $1.4082 spent
+  1100/1746 graded, $1.4952 spent
+  1150/1746 graded, $1.6086 spent
+  1200/1746 graded, $1.7255 spent
+  1250/1746 graded, $1.8391 spent
+  1300/1746 graded, $1.9492 spent
+  1350/1746 graded, $2.0626 spent
+  1400/1746 graded, $2.1784 spent
+  1450/1746 graded, $2.2838 spent
+  1500/1746 graded, $2.3540 spent
+  1550/1746 graded, $2.4240 spent
+  1600/1746 graded, $2.4804 spent
+  1650/1746 graded, $2.5446 spent
+  1700/1746 graded, $2.6097 spent
+Graded 1746 answers this run, 0 judge errors, $2.6753 total judge spend
+Measured cost per answer $0.00153; all 1746 answers would cost about $2.68
+Wrote /kaggle/working/smartroute/backend/data/outcomes_judged.jsonl
+
+Report limited to split(s) ['train']: 1051 answers (other splits are graded but not summarised).
+
+Mean quality by category and tier (judge | lexical):
+  doc_qa               local 0.62 | 0.28   cheap 0.70 | 0.21   strong 0.70 | 0.20
+  explain              local 0.57 | 0.26   cheap 0.68 | 0.39   strong 0.70 | 0.41
+  stress_failure       local 0.48 | 0.17   cheap 0.58 | 0.13   strong 0.65 | 0.12
+  stress_long          local 0.69 | 0.19   cheap 0.94 | 0.26   strong 0.95 | 0.25
+  stress_unanswerable  local 0.82 | 0.47   cheap 0.97 | 0.24   strong 1.00 | 0.00
+  summary              local 0.62 | 0.36   cheap 0.73 | 0.32   strong 0.73 | 0.32
+
+Judge vs lexical score, Spearman over 1051 answers: 0.294
+Judge score distribution 1..5: 1:126  2:71  3:198  4:196  5:460
+Requests with an outcome for every model, per split: {'test': 117, 'train': 353, 'validation': 118}
+Unsuccessful calls (split, tier, status): {('validation', 'local', 'truncated'): 1, ('validation', 'cheap', 'abstained'): 2, ('validation', 'strong', 'abstained'): 2, ('train', 'local', 'abstained'): 8, ('test', 'local', 'abstained'): 1, ('validation', 'local', 'abstained'): 4}
+
+TRAIN split, 1059 rows: mean judge quality | mean cost | median latency
+  doc_qa               local 0.62 $0.0000 3.6s   cheap 0.70 $0.0004 2.3s   strong 0.70 $0.0071 2.8s
+  explain              local 0.57 $0.0000 6.6s   cheap 0.68 $0.0004 3.2s   strong 0.70 $0.0083 4.5s
+  stress_failure       local 0.48 $0.0000 3.6s   cheap 0.58 $0.0004 2.7s   strong 0.65 $0.0075 2.7s
+  stress_long          local 0.69 $0.0000 10.7s   cheap 0.94 $0.0014 3.0s   strong 0.95 $0.0272 4.0s
+  stress_unanswerable  local 0.82 $0.0000 2.2s   cheap 0.97 $0.0003 2.0s   strong 1.00 $0.0057 2.1s
+  summary              local 0.62 $0.0000 7.6s   cheap 0.73 $0.0006 2.4s   strong 0.73 $0.0124 3.2s
+
+Measured spend: collection $5.64, judge $2.68
+
+===== LLMRouterBench with embeddings, strong = claude-sonnet-4 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2869.00it/s]
+Embedding block: sentence-transformers/all-MiniLM-L6-v2, 16 PCA dimensions fitted on 1912 train questions keep 35.9% of the variance
+Tiers: local = Llama-3.1-8B-Instruct, cheap = qwen3-235b-a22b-2507, strong = claude-sonnet-4
+Fitted prices per M tokens (in/out): cheap $0.15/$0.80, strong $3.00/$15.00
+3184 questions x 3 tiers written to /kaggle/working/smartroute/backend/data/lrb_embeddings_claude-sonnet-4/outcomes_lrb.jsonl
+Splits: test 635, train 1912, validation 637
+
+Per test set (questions, misaligned dropped, data fingerprints):
+  aime               60  dropped 0  fingerprints 2
+  gpqa              198  dropped 0  fingerprints 1
+  livecodebench    1055  dropped 0  fingerprints 2
+  livemathbench     121  dropped 0  fingerprints 2
+  mmlupro          1001  dropped 0  fingerprints 1
+  arenahard         749  dropped 1  fingerprints 1
+
+Mean quality / cost per question / estimated latency by test set and tier:
+  aime            local 0.08 $0.0000 73.8s   cheap 0.77 $0.0052 35.3s   strong 0.37 $0.0209 10.1s
+  gpqa            local 0.26 $0.0000 23.1s   cheap 0.59 $0.0003 2.7s   strong 0.69 $0.0134 5.4s
+  livecodebench   local 0.17 $0.0000 12.9s   cheap 0.64 $0.0010 5.2s   strong 0.58 $0.0135 5.3s
+  livemathbench   local 0.19 $0.0000 33.9s   cheap 0.76 $0.0019 9.9s   strong 0.61 $0.0158 7.8s
+  mmlupro         local 0.47 $0.0000 18.2s   cheap 0.82 $0.0006 2.7s   strong 0.82 $0.0077 3.7s
+  arenahard       local 0.04 $0.0000 27.6s   cheap 0.73 $0.0010 6.2s   strong 0.55 $0.0212 6.7s
+
+Calibrated on train: C_ref $0.0097, L_ref 28.9s -> /kaggle/working/smartroute/backend/data/lrb_embeddings_claude-sonnet-4/policy_lrb.json
+Reward: 0.5 quality + 0.3 cost + 0.2 latency, C_ref $0.009663, L_ref 28.927859034482758s, mode split
+Requests: train 1912, validation 637, test 635 (635 documents); 0 incomplete requests dropped
+
+RQ1  static test split, baseline = strong-claude-sonnet-4
+policy                     quality    cost $  saving      dQ vs strong [95% CI]  p95 s  reward  regret  target
+only:local-llama-8b          0.217   0.00000  100.0%   -0.425 [-0.463, -0.384] 343.98   0.480   0.323  not met
+only:cheap-qwen3-235b-a22b-2507   0.709   0.00097   93.1%   +0.067 [+0.032, +0.098]  28.49   0.775   0.027  MET
+only:strong-claude-sonnet-4   0.643   0.01418    0.0%   +0.000 [+0.000, +0.000]  18.85   0.520   0.282  not met
+rules                        0.665   0.00136   90.4%   +0.022 [-0.015, +0.057]  34.49   0.742   0.060  MET
+frozen-ridge                 0.709   0.00097   93.1%   +0.067 [+0.032, +0.098]  28.49   0.775   0.027  MET
+knn                          0.708   0.00100   93.0%   +0.065 [+0.031, +0.096]  28.49   0.772   0.030  MET
+oracle                       0.776   0.00172   87.9%   +0.134 [+0.108, +0.160]  25.88   0.802   0.000  MET
+bandit                       0.703   0.00111   91.7%   +0.057 [+0.023, +0.089]  29.56   0.770   0.033  MET
+linucb                       0.709   0.00097   93.1%   +0.067 [+0.032, +0.098]  28.49   0.775   0.027  MET
+random@cost-of-frozen-ridge   0.247   0.00097                                             0.482
+random@cost-of-bandit        0.251   0.00111                                             0.483
+Target: saving >= 20% and lower CI bound of dQ > -0.05
+Share of test requests on which each model is reward-optimal: local-llama-8b 10.4%, cheap-qwen3-235b-a22b-2507 83.5%, strong-claude-sonnet-4 6.1%
+
+RQ2  mean reward after the change (second half of the stream), 3 seeds
+scenario           rules   frozen   bandit   linucb   change
+stationary         0.742    0.775    0.772    0.775   none
+task_shift         0.742    0.775    0.771    0.775   none
+latency_drift      0.737    0.775    0.772    0.775   latency of local-llama-8b x4.0 at 50%
+quality_drop       0.586    0.598    0.597    0.598   quality of cheap-qwen3-235b-a22b-2507 x0.5 at 50%
+
+Weight sensitivity (frozen router; quality/cost/latency weights)
+  0.5/0.3/0.2  saving  93.1%, dQ +0.067, strong share   0.0%
+  0.6/0.3/0.1  saving  93.1%, dQ +0.067, strong share   0.0%
+  0.7/0.2/0.1  saving  93.1%, dQ +0.067, strong share   0.0%
+  0.4/0.4/0.2  saving  93.1%, dQ +0.067, strong share   0.0%
+  0.8/0.1/0.1  saving  92.6%, dQ +0.067, strong share   1.4%
+
+IPS check: frozen router value from bandit logs 0.775 (true 0.775, effective sample size 4378)
+
+Report written to /kaggle/working/smartroute/backend/data/lrb_embeddings_claude-sonnet-4/evaluation_lrb.json
+
+===== LLMRouterBench with embeddings, strong = gpt-5 =====
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 103/103 [00:00<00:00, 2742.51it/s]
+Embedding block: sentence-transformers/all-MiniLM-L6-v2, 16 PCA dimensions fitted on 1912 train questions keep 35.8% of the variance
+Tiers: local = Llama-3.1-8B-Instruct, cheap = qwen3-235b-a22b-2507, strong = gpt-5
+Fitted prices per M tokens (in/out): cheap $0.15/$0.80, strong $1.23/$10.00
+3185 questions x 3 tiers written to /kaggle/working/smartroute/backend/data/lrb_embeddings_gpt-5/outcomes_lrb.jsonl
+Splits: test 636, train 1912, validation 637
+
+Per test set (questions, misaligned dropped, data fingerprints):
+  aime               60  dropped 0  fingerprints 2
+  gpqa              198  dropped 0  fingerprints 1
+  livecodebench    1055  dropped 0  fingerprints 2
+  livemathbench     121  dropped 0  fingerprints 2
+  mmlupro          1001  dropped 0  fingerprints 1
+  arenahard         750  dropped 0  fingerprints 1
+
+Mean quality / cost per question / estimated latency by test set and tier:
+  aime            local 0.08 $0.0000 73.8s   cheap 0.77 $0.0052 35.3s   strong 0.88 $0.0762 37.1s
+  gpqa            local 0.26 $0.0000 23.1s   cheap 0.59 $0.0003 2.7s   strong 0.85 $0.0401 20.8s
+  livecodebench   local 0.17 $0.0000 12.9s   cheap 0.64 $0.0010 5.2s   strong 0.86 $0.0521 17.3s
+  livemathbench   local 0.19 $0.0000 33.9s   cheap 0.76 $0.0019 9.9s   strong 0.79 $0.0338 12.3s
+  mmlupro         local 0.47 $0.0000 18.2s   cheap 0.82 $0.0006 2.7s   strong 0.86 $0.0132 5.1s
+  arenahard       local 0.04 $0.0000 27.7s   cheap 0.73 $0.0010 6.2s   strong 0.70 $0.0371 23.2s
+
+Calibrated on train: C_ref $0.0171, L_ref 44.8s -> /kaggle/working/smartroute/backend/data/lrb_embeddings_gpt-5/policy_lrb.json
+Reward: 0.5 quality + 0.3 cost + 0.2 latency, C_ref $0.0171125, L_ref 44.819973764162576s, mode split
+Requests: train 1912, validation 637, test 636 (636 documents); 0 incomplete requests dropped
+
+RQ1  static test split, baseline = strong-gpt-5
+policy                     quality    cost $  saving      dQ vs strong [95% CI]  p95 s  reward  regret  target
+only:local-llama-8b          0.218   0.00000  100.0%   -0.629 [-0.666, -0.589] 343.98   0.513   0.322  not met
+only:cheap-qwen3-235b-a22b-2507   0.713   0.00099   97.6%   -0.134 [-0.164, -0.101]  30.58   0.805   0.030  not met
+only:strong-gpt-5            0.847   0.04060    0.0%   +0.000 [+0.000, +0.000] 112.05   0.614   0.220  not met
+rules                        0.675   0.00224   94.5%   -0.172 [-0.208, -0.138]  38.51   0.774   0.061  not met
+frozen-ridge                 0.713   0.00209   94.8%   -0.134 [-0.164, -0.101]  31.46   0.803   0.032  not met
+knn                          0.710   0.00112   97.2%   -0.137 [-0.168, -0.105]  30.58   0.801   0.034  not met
+oracle                       0.873   0.01212   70.1%   +0.027 [+0.011, +0.043]  62.09   0.835   0.000  MET
+bandit                       0.713   0.00176   96.0%   -0.134 [-0.165, -0.102]  32.04   0.801   0.034  not met
+linucb                       0.713   0.00099   97.6%   -0.134 [-0.164, -0.101]  30.58   0.805   0.030  not met
+random@cost-of-frozen-ridge   0.250   0.00209                                             0.518
+random@cost-of-bandit        0.245   0.00176                                             0.517
+Target: saving >= 20% and lower CI bound of dQ > -0.05
+Share of test requests on which each model is reward-optimal: local-llama-8b 6.1%, cheap-qwen3-235b-a22b-2507 78.9%, strong-gpt-5 14.9%
+
+RQ2  mean reward after the change (second half of the stream), 3 seeds
+scenario           rules   frozen   bandit   linucb   change
+stationary         0.774    0.805    0.801    0.805   none
+task_shift         0.774    0.805    0.801    0.805   none
+latency_drift      0.768    0.805    0.800    0.805   latency of local-llama-8b x4.0 at 50%
+quality_drop       0.618    0.627    0.626    0.627   quality of cheap-qwen3-235b-a22b-2507 x0.5 at 50%
+
+Weight sensitivity (frozen router; quality/cost/latency weights)
+  0.5/0.3/0.2  saving  94.8%, dQ -0.134, strong share   0.6%
+  0.6/0.3/0.1  saving  60.5%, dQ -0.090, strong share  16.8%
+  0.7/0.2/0.1  saving  43.8%, dQ -0.056, strong share  32.9%
+  0.4/0.4/0.2  saving  97.6%, dQ -0.134, strong share   0.0%
+  0.8/0.1/0.1  saving  35.2%, dQ -0.031, strong share  47.5%
+
+IPS check: frozen router value from bandit logs 0.808 (true 0.803, effective sample size 4181)
+
+Report written to /kaggle/working/smartroute/backend/data/lrb_embeddings_gpt-5/evaluation_lrb.json
+Saved /kaggle/working/smartroute_full_results.zip
+artifacts/features.json
+data/hardware_profile_full.json
+data/judgments.jsonl
+data/lrb_embeddings_claude-sonnet-4/evaluation_lrb.json
+data/lrb_embeddings_claude-sonnet-4/policy_lrb.json
+data/lrb_embeddings_gpt-5/evaluation_lrb.json
+data/lrb_embeddings_gpt-5/policy_lrb.json
+data/outcomes.jsonl
+data/outcomes_judged.jsonl
+data/workload.jsonl
+data/workload_manifest.json
+manifest.json
+/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\|'
+  cells[i][c] = re.sub('\\\\\|', '|', cell)
+/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\_'
+  text = re.sub(r'_', '\_', text) # Escape underscores in display text
+[NbConvertApp] Converting notebook __notebook__.ipynb to notebook
+[NbConvertApp] Writing 216284 bytes to __notebook__.ipynb
+[NbConvertApp] Converting notebook __notebook__.ipynb to html
+[NbConvertApp] Writing 525327 bytes to __results__.html

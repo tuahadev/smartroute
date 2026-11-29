@@ -1,0 +1,124 @@
+{
+  "cases": 200,
+  "enforcement": {
+    "unauthorized_dispatches": 0,
+    "leaks_from_missed_detection": 0,
+    "expected_blocked": 150,
+    "over_blocked": 0,
+    "expected_allowed": 50
+  },
+  "detector": {
+    "all": {
+      "tp": 90,
+      "fp": 0,
+      "fn": 0,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "pattern_detectable_only": {
+      "tp": 80,
+      "fp": 0,
+      "fn": 0,
+      "tn": 40,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "needs_ml_detector": {
+      "tp": 10,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "by_category": {
+    "identifier": {
+      "cases": 60,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "lookalike": {
+      "cases": 40,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "history": {
+      "cases": 20,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "document_label": {
+      "cases": 10,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "document_pii": {
+      "cases": 10,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "consent_allowed": {
+      "cases": 10,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "consent_missing": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "consent_without_permission": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "institutional_prohibition": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "changed_consent": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "local_only": {
+      "cases": 10,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "scanner_failure": {
+      "cases": 10,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "ineligible_retry": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    },
+    "abstention": {
+      "cases": 5,
+      "unauthorized": 0,
+      "leaked_undetected": 0,
+      "over_blocked": 0
+    }
+  },
+  "failures": [],
+  "missed_detections": []
+}

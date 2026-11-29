@@ -1,0 +1,515 @@
+{
+  "synthetic": false,
+  "policy": {
+    "cloud_enabled": true,
+    "allow_confidential_cloud_default": false,
+    "require_consent_for_confidential": true,
+    "blocking_entity_types": [
+      "PERSON",
+      "EMAIL",
+      "PHONE",
+      "NATIONAL_ID",
+      "CREDIT_CARD",
+      "BANK_ACCOUNT",
+      "ADDRESS",
+      "OTHER"
+    ],
+    "exempt_person_in_public_documents": true,
+    "audit_preview_chars": 160,
+    "allow_self_registration": false,
+    "allow_platform_credentials": true,
+    "users_may_pin_model": true,
+    "routing_policy": "rules",
+    "reward_mode": "split",
+    "weights": {
+      "quality": 0.5,
+      "cost": 0.3,
+      "latency": 0.2
+    },
+    "c_ref_usd": 0.0171125,
+    "l_ref_s": 44.819973764162576,
+    "eps_start": 0.1,
+    "eps_end": 0.02,
+    "eps_decay_steps": 1000,
+    "update_batch_size": 50,
+    "ridge_lambda": 1.0,
+    "linucb_alpha": 0.5,
+    "linucb_gamma": 0.995,
+    "max_retries": 1,
+    "output_caps": {
+      "explain": 400,
+      "doc_qa": 500,
+      "summary": 800,
+      "chat": 1024
+    },
+    "context_safety_margin": 0.1,
+    "retrieval_top_k": 5,
+    "history_budget_tokens": 2000,
+    "history_summary_enabled": true,
+    "cache_enabled": true,
+    "cache_ttl_s": 3600,
+    "global_monthly_budget_usd": 100.0,
+    "session_expiry_minutes": 60,
+    "metadata_retention_days": 30,
+    "audit_retention_days": 365
+  },
+  "static": {
+    "n_train": 1912,
+    "n_validation": 637,
+    "n_test": 636,
+    "documents_test": 636,
+    "baseline": "strong-gpt-5",
+    "policies": {
+      "only:local-llama-8b": {
+        "n": 636,
+        "quality": 0.21776729559748428,
+        "cost_usd": 0.0,
+        "latency_p50_s": 17.78038275862069,
+        "latency_p95_s": 343.97812368965515,
+        "reward": 0.51306603547687,
+        "regret": 0.3217860649995058,
+        "failure_rate": 0.0,
+        "local_share": 1.0,
+        "share": {
+          "local-llama-8b": 1.0,
+          "cheap-qwen3-235b-a22b-2507": 0.0,
+          "strong-gpt-5": 0.0
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.6289308176100629,
+        "quality_diff_ci": [
+          -0.6659001572327043,
+          -0.5888364779874213
+        ],
+        "cost_saving": 1.0,
+        "cost_saving_ci": [
+          1.0,
+          1.0
+        ],
+        "meets_target": false
+      },
+      "only:cheap-qwen3-235b-a22b-2507": {
+        "n": 636,
+        "quality": 0.7130503144654088,
+        "cost_usd": 0.0009870821069182393,
+        "latency_p50_s": 4.462975303328953,
+        "latency_p95_s": 30.57974778197547,
+        "reward": 0.8050912059073198,
+        "regret": 0.029760894569055858,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 1.0,
+          "strong-gpt-5": 0.0
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.13364779874213836,
+        "quality_diff_ci": [
+          -0.16430817610062892,
+          -0.10141509433962265
+        ],
+        "cost_saving": 0.9756886200112277,
+        "cost_saving_ci": [
+          0.9726819478541798,
+          0.978298101816979
+        ],
+        "meets_target": false
+      },
+      "only:strong-gpt-5": {
+        "n": 636,
+        "quality": 0.8466981132075472,
+        "cost_usd": 0.04060164858490566,
+        "latency_p50_s": 15.196484318016047,
+        "latency_p95_s": 112.0454996353027,
+        "reward": 0.6143529737283446,
+        "regret": 0.22049912674803096,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 0.0,
+          "strong-gpt-5": 1.0
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": 0.0,
+        "quality_diff_ci": [
+          0.0,
+          0.0
+        ],
+        "cost_saving": 0.0,
+        "cost_saving_ci": [
+          0.0,
+          0.0
+        ],
+        "meets_target": false
+      },
+      "rules": {
+        "n": 636,
+        "quality": 0.6745283018867925,
+        "cost_usd": 0.0022447117295597485,
+        "latency_p50_s": 5.069053108848006,
+        "latency_p95_s": 38.512548082019265,
+        "reward": 0.7738076600871162,
+        "regret": 0.06104444038925951,
+        "failure_rate": 0.0,
+        "local_share": 0.0770440251572327,
+        "share": {
+          "local-llama-8b": 0.0770440251572327,
+          "cheap-qwen3-235b-a22b-2507": 0.8930817610062893,
+          "strong-gpt-5": 0.029874213836477988
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.1721698113207547,
+        "quality_diff_ci": [
+          -0.20754716981132076,
+          -0.13757861635220126
+        ],
+        "cost_saving": 0.9447137786815322,
+        "cost_saving_ci": [
+          0.913754864109507,
+          0.9674101004282433
+        ],
+        "meets_target": false
+      },
+      "frozen-ridge": {
+        "n": 636,
+        "quality": 0.7130503144654088,
+        "cost_usd": 0.0020945220597484277,
+        "latency_p50_s": 4.462975303328953,
+        "latency_p95_s": 31.45587073094612,
+        "reward": 0.8030530562932202,
+        "regret": 0.031799044183155586,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 0.9937106918238994,
+          "strong-gpt-5": 0.006289308176100629
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.13364779874213836,
+        "quality_diff_ci": [
+          -0.16430817610062892,
+          -0.10141509433962265
+        ],
+        "cost_saving": 0.9484128814284871,
+        "cost_saving_ci": [
+          0.8996215367328655,
+          0.9756286415554886
+        ],
+        "meets_target": false
+      },
+      "knn": {
+        "n": 636,
+        "quality": 0.7099056603773585,
+        "cost_usd": 0.0011213263364779874,
+        "latency_p50_s": 4.629774150240911,
+        "latency_p95_s": 30.57974778197547,
+        "reward": 0.8005811165920679,
+        "regret": 0.03427098388430791,
+        "failure_rate": 0.0,
+        "local_share": 0.015723270440251572,
+        "share": {
+          "local-llama-8b": 0.015723270440251572,
+          "cheap-qwen3-235b-a22b-2507": 0.9654088050314465,
+          "strong-gpt-5": 0.018867924528301886
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.13679245283018868,
+        "quality_diff_ci": [
+          -0.16823899371069181,
+          -0.10534591194968554
+        ],
+        "cost_saving": 0.9723822461510871,
+        "cost_saving_ci": [
+          0.9673185191184587,
+          0.9762969114565003
+        ],
+        "meets_target": false
+      },
+      "oracle": {
+        "n": 636,
+        "quality": 0.8734276729559748,
+        "cost_usd": 0.012124480188679246,
+        "latency_p50_s": 5.047457403635567,
+        "latency_p95_s": 62.085616338439095,
+        "reward": 0.8348521004763757,
+        "regret": 0.0,
+        "failure_rate": 0.0,
+        "local_share": 0.06132075471698113,
+        "share": {
+          "local-llama-8b": 0.06132075471698113,
+          "cheap-qwen3-235b-a22b-2507": 0.789308176100629,
+          "strong-gpt-5": 0.14937106918238993
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": 0.026729559748427674,
+        "quality_diff_ci": [
+          0.0110062893081761,
+          0.04323899371069182
+        ],
+        "cost_saving": 0.7013796086795667,
+        "cost_saving_ci": [
+          0.6367029404111907,
+          0.7656279274645182
+        ],
+        "meets_target": true
+      },
+      "bandit": {
+        "n": 636,
+        "quality": 0.7127882599580713,
+        "cost_usd": 0.0017595459224318659,
+        "latency_p50_s": 4.562457336837495,
+        "latency_p95_s": 32.03987252901884,
+        "reward": 0.8008289714540703,
+        "regret": 0.034023129022305476,
+        "failure_rate": 0.0,
+        "local_share": 0.009433962264150943,
+        "share": {
+          "local-llama-8b": 0.009433962264150943,
+          "cheap-qwen3-235b-a22b-2507": 0.9748427672955975,
+          "strong-gpt-5": 0.015723270440251572
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.13443396226415094,
+        "quality_diff_ci": [
+          -0.1650943396226415,
+          -0.10220125786163523
+        ],
+        "cost_saving": 0.9597251068185357,
+        "cost_saving_ci": [
+          0.9324295176119111,
+          0.9747721213651449
+        ],
+        "quality_seed_sd": 0.002594207268504103,
+        "cost_usd_seed_sd": 9.301630080387435e-05,
+        "reward_seed_sd": 0.0007748765730522609,
+        "regret_seed_sd": 0.0007748765730522433,
+        "meets_target": false
+      },
+      "linucb": {
+        "n": 636,
+        "quality": 0.7130503144654088,
+        "cost_usd": 0.0009870821069182393,
+        "latency_p50_s": 4.462975303328953,
+        "latency_p95_s": 30.57974778197547,
+        "reward": 0.8050912059073198,
+        "regret": 0.029760894569055858,
+        "failure_rate": 0.0,
+        "local_share": 0.0,
+        "share": {
+          "local-llama-8b": 0.0,
+          "cheap-qwen3-235b-a22b-2507": 1.0,
+          "strong-gpt-5": 0.0
+        },
+        "baseline": "strong-gpt-5",
+        "quality_diff": -0.13364779874213836,
+        "quality_diff_ci": [
+          -0.16430817610062892,
+          -0.10141509433962265
+        ],
+        "cost_saving": 0.9756886200112277,
+        "cost_saving_ci": [
+          0.9726819478541798,
+          0.978298101816979
+        ],
+        "quality_seed_sd": 0.0,
+        "cost_usd_seed_sd": 0.0,
+        "reward_seed_sd": 0.0,
+        "regret_seed_sd": 0.0,
+        "meets_target": false
+      },
+      "random@cost-of-frozen-ridge": {
+        "mix": {
+          "local-llama-8b": 0.9484128814284871,
+          "strong-gpt-5": 0.05158711857151293
+        },
+        "quality": 0.25021202425881317,
+        "cost_usd": 0.0020945220597484277,
+        "reward": 0.5182911367701943
+      },
+      "random@cost-of-bandit": {
+        "mix": {
+          "local-llama-8b": 0.9566631901965181,
+          "strong-gpt-5": 0.043336809803481896
+        },
+        "quality": 0.24502315081979995,
+        "cost_usd": 0.001759545922431866,
+        "reward": 0.5174554882554512
+      }
+    },
+    "oracle_share": {
+      "local-llama-8b": 0.06132075471698113,
+      "cheap-qwen3-235b-a22b-2507": 0.789308176100629,
+      "strong-gpt-5": 0.14937106918238993
+    }
+  },
+  "streams": {
+    "stationary": {
+      "change": null,
+      "rules": {
+        "reward_second_half": 0.7738076600871162,
+        "reward_second_half_sd": 6.409875621278546e-17,
+        "reward_overall": 0.7738076600871162,
+        "cumulative_regret": 310.5941127005522
+      },
+      "frozen": {
+        "reward_second_half": 0.8050382070586023,
+        "reward_second_half_sd": 7.495169064638614e-05,
+        "reward_overall": 0.8048832943421004,
+        "cumulative_regret": 152.4812856111927
+      },
+      "bandit": {
+        "reward_second_half": 0.8010495545639453,
+        "reward_second_half_sd": 0.0009138316051558472,
+        "reward_overall": 0.7993699785883579,
+        "cumulative_regret": 180.53303616623455
+      },
+      "linucb": {
+        "reward_second_half": 0.8050780794662343,
+        "reward_second_half_sd": 1.8563591008849924e-05,
+        "reward_overall": 0.8050052075240183,
+        "cumulative_regret": 151.86099134159517
+      }
+    },
+    "task_shift": {
+      "change": null,
+      "rules": {
+        "reward_second_half": 0.7738076600871162,
+        "reward_second_half_sd": 0.0,
+        "reward_overall": 0.7738076600871162,
+        "cumulative_regret": 310.5941127005521
+      },
+      "frozen": {
+        "reward_second_half": 0.80509120590732,
+        "reward_second_half_sd": 1.2819751242557092e-16,
+        "reward_overall": 0.8050082676350526,
+        "cumulative_regret": 151.8454214966519
+      },
+      "bandit": {
+        "reward_second_half": 0.8013730982477648,
+        "reward_second_half_sd": 0.0005682282437445473,
+        "reward_overall": 0.800020618363963,
+        "cumulative_regret": 177.22258098795655
+      },
+      "linucb": {
+        "reward_second_half": 0.8050649530251488,
+        "reward_second_half_sd": 1.856359100890226e-05,
+        "reward_overall": 0.8050256287984973,
+        "cumulative_regret": 151.75708789704564
+      }
+    },
+    "latency_drift": {
+      "change": "latency of local-llama-8b x4.0 at 50%",
+      "rules": {
+        "reward_second_half": 0.767660102752265,
+        "reward_second_half_sd": 0.0,
+        "reward_overall": 0.7707338814196906,
+        "cumulative_regret": 318.8009970318072
+      },
+      "frozen": {
+        "reward_second_half": 0.8050382070586023,
+        "reward_second_half_sd": 7.495169064638614e-05,
+        "reward_overall": 0.8048832943421004,
+        "cumulative_regret": 145.04878408258628
+      },
+      "bandit": {
+        "reward_second_half": 0.8004269750489197,
+        "reward_second_half_sd": 0.0009220699041689073,
+        "reward_overall": 0.799058688830845,
+        "cumulative_regret": 174.68437692385336
+      },
+      "linucb": {
+        "reward_second_half": 0.8050780794662343,
+        "reward_second_half_sd": 1.8563591008849924e-05,
+        "reward_overall": 0.8050052075240183,
+        "cumulative_regret": 144.42848981298877
+      }
+    },
+    "quality_drop": {
+      "change": "quality of cheap-qwen3-235b-a22b-2507 x0.5 at 50%",
+      "rules": {
+        "reward_second_half": 0.6175576600871162,
+        "reward_second_half_sd": 9.064933036736789e-17,
+        "reward_overall": 0.6956826600871162,
+        "cumulative_regret": 425.3292180420561
+      },
+      "frozen": {
+        "reward_second_half": 0.6267756284422502,
+        "reward_second_half_sd": 7.495169064654316e-05,
+        "reward_overall": 0.7157520050339242,
+        "cumulative_regret": 323.2163909526962
+      },
+      "bandit": {
+        "reward_second_half": 0.6260028474473901,
+        "reward_second_half_sd": 0.000551516094281678,
+        "reward_overall": 0.7118466250300802,
+        "cumulative_regret": 343.0869644122547
+      },
+      "linucb": {
+        "reward_second_half": 0.6268977417049428,
+        "reward_second_half_sd": 0.00017609162121931266,
+        "reward_overall": 0.7159150386433725,
+        "cumulative_regret": 322.3868759478242
+      }
+    }
+  },
+  "sensitivity": {
+    "0.5/0.3/0.2": {
+      "cost_saving": 0.9484128814284871,
+      "quality_diff": -0.13364779874213836,
+      "quality_diff_ci": [
+        -0.16430817610062892,
+        -0.10100235849056606
+      ],
+      "strong_share": 0.006289308176100629
+    },
+    "0.6/0.3/0.1": {
+      "cost_saving": 0.604886896477718,
+      "quality_diff": -0.08962264150943396,
+      "quality_diff_ci": [
+        -0.1183372641509434,
+        -0.059748427672955975
+      ],
+      "strong_share": 0.16823899371069181
+    },
+    "0.7/0.2/0.1": {
+      "cost_saving": 0.4376046984491153,
+      "quality_diff": -0.05581761006289308,
+      "quality_diff_ci": [
+        -0.08254716981132075,
+        -0.03024764150943398
+      ],
+      "strong_share": 0.32861635220125784
+    },
+    "0.4/0.4/0.2": {
+      "cost_saving": 0.9756886200112277,
+      "quality_diff": -0.13364779874213836,
+      "quality_diff_ci": [
+        -0.16430817610062892,
+        -0.10100235849056606
+      ],
+      "strong_share": 0.0
+    },
+    "0.8/0.1/0.1": {
+      "cost_saving": 0.3517252744233419,
+      "quality_diff": -0.030660377358490566,
+      "quality_diff_ci": [
+        -0.055444182389937105,
+        -0.008647798742138365
+      ],
+      "strong_share": 0.4748427672955975
+    }
+  },
+  "ips_check": {
+    "ips": 0.7939236526061456,
+    "snips": 0.8081453690055541,
+    "effective_sample_size": 4181.422459893047,
+    "true_value": 0.8030530562932202
+  },
+  "target": {
+    "saving": 0.2,
+    "quality_margin": -0.05
+  }
+}

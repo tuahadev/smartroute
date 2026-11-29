@@ -1,0 +1,62 @@
+{
+  "gpu": [
+    "Tesla T4, 15360 MiB, 580.178.04",
+    "Tesla T4, 15360 MiB, 580.178.04"
+  ],
+  "ollama_version": "ollama version is 0.40.19",
+  "local_model": "llama3.1:8b",
+  "smartroute_commit": "5c85c3b 2026-11-28 Collection: retry broken calls on resume, stop early when a model keeps failing (branch llm-judge)",
+  "recorded_at": "2026-11-28 17:09:00 UTC",
+  "short_prompt": [
+    {
+      "wall_s": 5.1269578519999754,
+      "prompt_tokens": 25,
+      "output_tokens": 179,
+      "generate_tok_per_s": 35.35296179806349
+    },
+    {
+      "wall_s": 5.226272435999988,
+      "prompt_tokens": 25,
+      "output_tokens": 179,
+      "generate_tok_per_s": 34.50654294175411
+    },
+    {
+      "wall_s": 5.460790019000001,
+      "prompt_tokens": 25,
+      "output_tokens": 179,
+      "generate_tok_per_s": 33.000373696969184
+    },
+    {
+      "wall_s": 5.569174815999986,
+      "prompt_tokens": 25,
+      "output_tokens": 179,
+      "generate_tok_per_s": 32.33825452916224
+    },
+    {
+      "wall_s": 5.699387922000028,
+      "prompt_tokens": 25,
+      "output_tokens": 179,
+      "generate_tok_per_s": 31.59345193056289
+    }
+  ],
+  "long_prompt": [
+    {
+      "wall_s": 6.909414421999998,
+      "prompt_tokens": 3023,
+      "output_tokens": 125,
+      "generate_tok_per_s": 30.215533450460555
+    },
+    {
+      "wall_s": 4.174984513000027,
+      "prompt_tokens": 3023,
+      "output_tokens": 122,
+      "generate_tok_per_s": 29.57174298761865
+    },
+    {
+      "wall_s": 4.27993264700001,
+      "prompt_tokens": 3023,
+      "output_tokens": 122,
+      "generate_tok_per_s": 28.837817069160135
+    }
+  ]
+}

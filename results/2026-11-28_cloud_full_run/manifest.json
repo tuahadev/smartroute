@@ -1,0 +1,78 @@
+{
+  "smartroute_code": "5c85c3b 2026-11-28 Collection: retry broken calls on resume, stop early when a model keeps failing (branch llm-judge)",
+  "session_start_utc": "2026-11-28 17:05:11 UTC",
+  "local_model": "llama3.1:8b",
+  "models": [
+    "local-default",
+    "claude-haiku",
+    "claude-sonnet"
+  ],
+  "registry": {
+    "claude-haiku": {
+      "vendor": "openrouter",
+      "model_id": "anthropic/claude-haiku-5.5",
+      "tier": "cheap",
+      "price_in_per_mtok": 0.1,
+      "price_out_per_mtok": 0.5,
+      "context_window": 100000,
+      "params": {
+        "reasoning_overhead_tokens": 2000,
+        "request": {
+          "reasoning": {
+            "effort": "low"
+          },
+          "provider": {
+            "order": [
+              "google-vertex"
+            ],
+            "allow_fallbacks": false
+          }
+        }
+      }
+    },
+    "claude-sonnet": {
+      "vendor": "openrouter",
+      "model_id": "anthropic/claude-sonnet-5.5",
+      "tier": "strong",
+      "price_in_per_mtok": 2.0,
+      "price_out_per_mtok": 10.0,
+      "context_window": 1000000,
+      "params": {
+        "reasoning_overhead_tokens": 4000,
+        "request": {
+          "provider": {
+            "order": [
+              "google-vertex"
+            ],
+            "allow_fallbacks": false
+          }
+        }
+      }
+    },
+    "local-default": {
+      "vendor": "ollama",
+      "model_id": "llama3.1:8b",
+      "tier": "local",
+      "price_in_per_mtok": 0.0,
+      "price_out_per_mtok": 0.0,
+      "context_window": 8192,
+      "params": {
+        "options": {
+          "num_ctx": 8192
+        }
+      }
+    }
+  },
+  "openrouter_pinned_provider": "google-vertex",
+  "workload_sha256": "809322521df4da441bb3fd1294bb84d3965753436c7fcffa3424b42c39918f3e",
+  "features_sha256": "268d56255906a14bc004618e9b0f7ffb0c3a3ba4fe8df44ffbd9050e7dc65504",
+  "frozen_judge": {
+    "model": "openai/gpt-6.2-sol",
+    "reasoning_effort": "low",
+    "rubric": "judge-v2"
+  },
+  "collect_budget_usd": 12.0,
+  "judge_budget_usd": 6.0,
+  "collection_detectors": "regex only",
+  "created_at": "2026-11-28 19:14:09 UTC"
+}

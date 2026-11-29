@@ -1,0 +1,53 @@
+{
+  "cloud_enabled": true,
+  "allow_confidential_cloud_default": false,
+  "require_consent_for_confidential": true,
+  "blocking_entity_types": [
+    "PERSON",
+    "EMAIL",
+    "PHONE",
+    "NATIONAL_ID",
+    "CREDIT_CARD",
+    "BANK_ACCOUNT",
+    "ADDRESS",
+    "OTHER"
+  ],
+  "exempt_person_in_public_documents": true,
+  "audit_preview_chars": 160,
+  "allow_self_registration": false,
+  "allow_platform_credentials": true,
+  "users_may_pin_model": true,
+  "routing_policy": "rules",
+  "reward_mode": "split",
+  "weights": {
+    "quality": 0.5,
+    "cost": 0.3,
+    "latency": 0.2
+  },
+  "c_ref_usd": 0.009663,
+  "l_ref_s": 28.927859034482758,
+  "eps_start": 0.1,
+  "eps_end": 0.02,
+  "eps_decay_steps": 1000,
+  "update_batch_size": 50,
+  "ridge_lambda": 1.0,
+  "linucb_alpha": 0.5,
+  "linucb_gamma": 0.995,
+  "max_retries": 1,
+  "output_caps": {
+    "explain": 400,
+    "doc_qa": 500,
+    "summary": 800,
+    "chat": 1024
+  },
+  "context_safety_margin": 0.1,
+  "retrieval_top_k": 5,
+  "history_budget_tokens": 2000,
+  "history_summary_enabled": true,
+  "cache_enabled": true,
+  "cache_ttl_s": 3600,
+  "global_monthly_budget_usd": 100.0,
+  "session_expiry_minutes": 60,
+  "metadata_retention_days": 30,
+  "audit_retention_days": 365
+}
